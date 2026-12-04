@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.15
+
+- fix: `write` no longer produces a file that reads back as something else: a fact map holding `;`, a tab or a line break (or a bad key), and a `subject_kind` starting `#`, are written `!unwritable`, which `parse` refuses.
+- fix: with `max_age_secs` set, a `yes` dated more than the window in the future is stale (it counted as fresh forever).
+- fix: a panicking probe is recorded `Unverified` (`probe panicked`) and `generate` goes on, as `docs/DESIGN.md` says.
+- fix: `check` no longer fails on committed rows of other kinds (`measurement`) when the fresh matrix has none.
+- docs and examples: `examples/select`, `docs/COMPATIBILITY.md`, `docs/THREAT-NOTE-MATRIX.md`; `docs/DESIGN.md` says where it differs from the crate.
+- ci: an `msrv (1.88)` job, which also fails if a dependency appears.
+- docs: `docs/CI-CHECK.md` names `capant = "0.1"`; ROADMAP gains the completeness rows C1-C10.
+
 ## 0.1.14
 
 - ci: portfolio.yml pin moved to coderipper 467fd259 (CODERIPPER_VERSION 0.48.1; pm-ants [TASK] 2026-11-25).

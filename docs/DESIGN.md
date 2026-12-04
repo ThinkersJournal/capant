@@ -1,6 +1,6 @@
 # CapAnt design (R1)
 
-Builds on `docs/SURVEY.md` (refs: PersistAnt `c6872b35`, AntSpawn `00b2aada`, ConfigurAnt `a7b5a0ab` at `origin/main`) and the six rules of `docs/SCOPE.md`. Nothing here is implemented; R2 implements section 1-4, R3 section 5-6, R4 section 8.
+Builds on `docs/SURVEY.md` (refs: PersistAnt `c6872b35`, AntSpawn `00b2aada`, ConfigurAnt `a7b5a0ab` at `origin/main`) and the six rules of `docs/SCOPE.md`. This is the design as written before the code (R2 and R3 are built; R4, the consumer migrations, is each consumer's). Where it differs from the crate, the crate's API docs are right: `Evaluation::check` returns `CheckError` (not `Unmet`), `satisfying_or_unmet` is the adapter named `into_unmet` in section 7, `resolve` returns `Resolved { state, inherited, evidence }`, `Policy` has `max_age_secs`, `generate` returns a `Matrix`, and `Prober` also has `can_probe`.
 
 ## 0. Decisions
 
