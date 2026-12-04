@@ -3,6 +3,7 @@
 //! (`docs/DESIGN.md` section 5).
 
 use std::collections::BTreeSet;
+use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use crate::{
     CapabilityId, Context, Evidence, Matrix, ParseError, Provider, Reason, Row, State, Surface,
@@ -114,6 +115,10 @@ fn carry_over(provider: &Provider, caps: &[CapabilityId], committed: &Matrix) ->
 ///
 /// **Nothing is `Yes` without a probe that ran, passed and named itself.** A passing probe is
 /// stamped with the context's environment and time, and the tool version if it gave none.
+///
+/// A probe that panics is recorded `Unverified` (`probe panicked`) and the run goes on; the panic
+/// hook still prints it, and a build with `panic = "abort"` still aborts. Nothing here times a
+/// probe out: a probe that can hang must bound itself and answer [`Outcome::Unverified`].
 pub fn generate(
     table: &[Provider],
     caps: &[CapabilityId],
@@ -125,7 +130,13 @@ pub fn generate(
     for p in table {
         if prober.can_probe(p) {
             for c in caps {
-                rows.push(match prober.probe(p, c, ctx) {
+                // A panicking probe concluded nothing; it must not take the other rows with it.
+                let outcome = catch_unwind(AssertUnwindSafe(|| prober.probe(p, c, ctx)))
+                    .unwrap_or_else(|_| Outcome::Unverified {
+                        why: Why::Other("probe panicked".to_owned()),
+                        evidence: Evidence::default(),
+                    });
+                rows.push(match outcome {
                     Outcome::Pass(e) if e.probe.is_some() => {
                         row_for(p, c, State::Yes, stamp(e, ctx))
                     }

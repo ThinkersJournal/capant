@@ -345,6 +345,18 @@ fn cell(s: &str) -> String {
     s.replace(['\t', '\n', '\r'], " ")
 }
 
+/// Written in place of what cannot be written faithfully. It is not `key=value`, not `yes`/`no`
+/// and not a timestamp, so [`parse`] refuses the file instead of reading something else.
+const UNWRITABLE: &str = "!unwritable";
+
+fn facts(c: &Config) -> String {
+    if c.writable() {
+        c.to_string()
+    } else {
+        UNWRITABLE.to_owned()
+    }
+}
+
 fn metadata_of(r: &Row) -> Config {
     match &r.evidence.probe {
         Some(p) => r.metadata.clone().with("probe", p.clone()),
@@ -354,8 +366,12 @@ fn metadata_of(r: &Row) -> Config {
 
 /// The canonical text of `matrix`: LF line ends, the nine columns, then any optional column some
 /// row uses (in the order `probed_at tool_version environment inherited_from`), then unknown
-/// columns sorted. Deterministic: `parse(write(m)) == m` for rows whose text has no tabs or line
-/// breaks, and a reason that does not itself spell another state (see the module docs).
+/// columns sorted. Deterministic: `parse(write(m)) == m` for rows whose free text has no tabs or
+/// line breaks, and a reason that does not itself spell another state (see the module docs).
+///
+/// A fact map (`config`, `metadata` with the probe id, `environment`, `inherited_from`) holding a
+/// `;`, tab or line break, or a key with `=` or no text, and a `subject_kind` starting `#`, cannot
+/// be written faithfully: the output then holds `!unwritable` and [`parse`] refuses it.
 pub fn write(matrix: &Matrix) -> String {
     let rows = matrix.rows();
     let use_col = |name: &str| match name {
@@ -377,22 +393,28 @@ pub fn write(matrix: &Matrix) -> String {
     let mut out = columns.join("\t");
     out.push('\n');
     for r in rows {
-        let (enabled, reason) = state_to(&r.state);
+        let (mut enabled, reason) = state_to(&r.state);
+        // A line starting `#` is a comment: the row would vanish without a word.
+        let hidden = r.subject_kind.starts_with('#');
+        if hidden {
+            enabled = UNWRITABLE;
+        }
         let cells: Vec<String> = columns
             .iter()
             .map(|c| match *c {
+                "subject_kind" if hidden => UNWRITABLE.to_owned(),
                 "subject_kind" => cell(&r.subject_kind),
                 "subject" => r.subject.to_string(),
                 "backend" => cell(&r.backend),
                 "version" => cell(&r.version),
-                "config" => r.config.to_string(),
+                "config" => facts(&r.config),
                 "enabled" => enabled.to_owned(),
                 "reason" => cell(&reason),
-                "metadata" => metadata_of(r).to_string(),
+                "metadata" => facts(&metadata_of(r)),
                 "note" => cell(&r.note),
                 "probed_at" => r.evidence.probed_at.map(time::format).unwrap_or_default(),
                 "tool_version" => cell(r.evidence.tool_version.as_deref().unwrap_or("")),
-                "environment" => r.evidence.environment.to_string(),
+                "environment" => facts(&r.evidence.environment),
                 "inherited_from" => r
                     .evidence
                     .inherited_from
@@ -401,7 +423,7 @@ pub fn write(matrix: &Matrix) -> String {
                         if o.is_empty() {
                             "?".to_owned()
                         } else {
-                            o.to_string()
+                            facts(o)
                         }
                     })
                     .unwrap_or_default(),

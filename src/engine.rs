@@ -74,7 +74,8 @@ impl Provider {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Policy {
     /// A `yes` older than this many seconds is stale. `None`: rows never age by time. With a
-    /// window set, a `yes` that records no time cannot show it is fresh and is stale.
+    /// window set, a `yes` that records no time cannot show it is fresh and is stale, and so is one
+    /// dated more than the window ahead of [`Context::now`].
     pub max_age_secs: Option<i64>,
     /// A `yes` whose recorded tool version differs from the version in [`Context::tool_versions`]
     /// for its probe is stale. A version that is recorded on only one side cannot be compared and
@@ -175,7 +176,8 @@ fn is_stale(ev: &Evidence, ctx: &Context) -> bool {
     if let Some(max) = ctx.policy.max_age_secs {
         match ev.probed_at {
             None => return true,
-            Some(t) if ctx.now.saturating_sub(t) > max => return true,
+            // Too old, or dated further ahead than clock skew within the window explains.
+            Some(t) if ctx.now.saturating_sub(t).saturating_abs() > max => return true,
             Some(_) => {}
         }
     }

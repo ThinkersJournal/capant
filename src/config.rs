@@ -79,6 +79,14 @@ impl Config {
         self.0.get(key).map(String::as_str)
     }
 
+    /// Whether the `k=v;k=v` text reads back as these same facts, inside one tab-separated cell.
+    pub(crate) fn writable(&self) -> bool {
+        let breaks = |c: char| matches!(c, ';' | '\t' | '\n' | '\r');
+        self.0.iter().all(|(k, v)| {
+            !k.is_empty() && !k.contains(|c| c == '=' || breaks(c)) && !v.contains(breaks)
+        })
+    }
+
     /// Whether there are no facts.
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
