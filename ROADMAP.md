@@ -16,7 +16,7 @@ R7. Stack-gap docs (2026-11-22, pm-ants [TASK]): `docs/AGENT-STACK-GAPS.md` plus
 Read at `0cde77b` (0.1.14). Rows are taken in order.
 
 - C1. Completeness read (this section). Done.
-- C2. (done, #33, 0.1.15) Matrix writer round trip: a config, environment, metadata or probe value holding `;` or a tab, and a `subject_kind` starting `#`, can make `write` produce a file that is refused, reads back different, or drops the row. Refuse or escape them.
+- C2. (done, #33, 0.1.15) Matrix writer round trip: a config, environment, metadata or probe value holding `;` or a tab, and a `subject_kind` starting `#`, can make `write` produce a file that is refused, reads back different, or drops the row. Done by marking: `write` returns no error, it writes `!unwritable` and `parse` refuses the file.
 - C3. (done, #33, 0.1.15) Freshness: with `max_age_secs` set, a `probed_at` in the future must not count as fresh.
 - C4. (done, #33, 0.1.15) A panicking probe becomes `Unverified`, as `docs/DESIGN.md` section 5 says; today it unwinds out of `generate`. Timeouts stay the prober's job; say so.
 - C5. (done, #33, 0.1.15) `check` on a file with non-`capability` rows (the reader keeps them) must not fail it as unexpected; test first.

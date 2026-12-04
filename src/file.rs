@@ -371,7 +371,8 @@ fn metadata_of(r: &Row) -> Config {
 ///
 /// A fact map (`config`, `metadata` with the probe id, `environment`, `inherited_from`) holding a
 /// `;`, tab or line break, or a key with `=` or no text, and a `subject_kind` starting `#`, cannot
-/// be written faithfully: the output then holds `!unwritable` and [`parse`] refuses it.
+/// be written faithfully: `write` returns no error; the output holds `!unwritable` and the error appears
+/// when [`parse`] refuses it.
 pub fn write(matrix: &Matrix) -> String {
     let rows = matrix.rows();
     let use_col = |name: &str| match name {
