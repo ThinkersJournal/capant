@@ -235,6 +235,9 @@ fn is_stale(row: &Row, ctx: &Context) -> bool {
 /// `ctx.policy` fails too. `generated` is a [`generate`] result; the command line is the
 /// consumer's.
 ///
+/// Committed rows of other kinds than `capability` are ignored when `generated` has none. Note
+/// that writing `generated` over the file drops them: [`Matrix::merge`] them back first.
+///
 /// **Carried-over rows are not verified.** [`generate`] copies them from the committed file, so
 /// this comparison cannot tell a genuine one from a hand-edited one, and a machine that did not
 /// probe them has no way to. They are listed in [`Report::carried`] so a reviewer sees which rows
@@ -249,7 +252,23 @@ pub fn check(committed: &str, generated: &Matrix, ctx: &Context) -> Report {
             };
         }
     };
-    let have = lines_without_time(&parsed.matrix);
+    // Rows of other kinds (a consumer's `measurement`) grant nothing and `generate` makes none:
+    // compare them only when the fresh matrix has some of its own.
+    let capability = |r: &&Row| r.subject_kind == "capability";
+    let compared = if generated.rows().iter().all(|r| capability(&r)) {
+        Matrix::from_rows(
+            parsed
+                .matrix
+                .rows()
+                .iter()
+                .filter(capability)
+                .cloned()
+                .collect(),
+        )
+    } else {
+        parsed.matrix.clone()
+    };
+    let have = lines_without_time(&compared);
     let want = lines_without_time(generated);
     let have_set: BTreeSet<&String> = have.iter().collect();
     let want_set: BTreeSet<&String> = want.iter().collect();

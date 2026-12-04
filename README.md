@@ -116,6 +116,8 @@ let report = check(&committed, &fresh, &later);
 assert!(!report.is_ok() && !report.stale.is_empty());
 ```
 
+`cargo run --example select` shows a whole selection from a matrix file, with the reasons for each rejection. `docs/COMPATIBILITY.md` says what an upgrade may change, and `docs/THREAT-NOTE-MATRIX.md` what a matrix file is trusted for.
+
 `docs/CI-CHECK.md` turns this into a runnable CI check with its GitHub Actions workflow; `docs/DESIGN.md` has the file format and the reasoning.
 
 Status: early release (0.1.x); the API may still change before 1.0. The newest version on crates.io may be older than this README; the example works on it either way. See `ROADMAP.md`.

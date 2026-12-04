@@ -92,3 +92,22 @@ fn a_panicking_probe_is_unverified_and_the_run_goes_on() {
     assert_eq!(m.rows()[1].state, State::Yes, "control: the next probe ran");
     assert_eq!(parse(&write(&m)).unwrap().matrix, m);
 }
+
+#[test]
+fn check_ignores_rows_of_other_kinds_the_run_did_not_make() {
+    let generated = Matrix::from_rows(vec![row()]);
+    let mut measured = row();
+    measured.subject_kind = "measurement".into();
+    let committed = write(&Matrix::from_rows(vec![row(), measured.clone()]));
+    let ctx = Context::new(0, Config::new());
+    assert!(check(&committed, &generated, &ctx).is_ok());
+    // Controls: a stray capability row still fails, and so does a measurement the run disagrees with.
+    let mut stray = row();
+    stray.backend = "other".into();
+    let tampered = write(&Matrix::from_rows(vec![row(), stray]));
+    assert!(!check(&tampered, &generated, &ctx).is_ok());
+    let mut other = measured.clone();
+    other.note = "changed".into();
+    let with_own = Matrix::from_rows(vec![row(), other]);
+    assert!(!check(&committed, &with_own, &ctx).is_ok());
+}

@@ -1,0 +1,8 @@
+subject_kind	subject	backend	version	config	enabled	reason	metadata	note
+capability	kv.get	mem	1		yes		probe=mem::kv.get	
+capability	kv.durable	mem	1		no	missing	probe=mem::kv.durable	
+capability	kv.get	files	1		yes		probe=files::kv.get	
+capability	kv.durable	files	1		yes		probe=files::kv.durable	
+capability	kv.get	sqlite	1		yes		probe=sqlite::kv.get	
+capability	kv.durable	sqlite	1		yes		probe=sqlite::kv.durable	
+capability	kv.fast_scan	sqlite	1		yes		probe=sqlite::kv.fast_scan	
