@@ -16,12 +16,12 @@ R7. Stack-gap docs (2026-11-22, pm-ants [TASK]): `docs/AGENT-STACK-GAPS.md` plus
 Read at `0cde77b` (0.1.14). Rows are taken in order.
 
 - C1. Completeness read (this section). Done.
-- C2. (built on `lane/completeness-2026-12`) Matrix writer round trip: a config, environment, metadata or probe value holding `;` or a tab, and a `subject_kind` starting `#`, can make `write` produce a file that is refused, reads back different, or drops the row. Refuse or escape them.
-- C3. (built on `lane/completeness-2026-12`) Freshness: with `max_age_secs` set, a `probed_at` in the future must not count as fresh.
-- C4. (built on `lane/completeness-2026-12`) A panicking probe becomes `Unverified`, as `docs/DESIGN.md` section 5 says; today it unwinds out of `generate`. Timeouts stay the prober's job; say so.
-- C5. (built on `lane/completeness-2026-12`) `check` on a file with non-`capability` rows (the reader keeps them) must not fail it as unexpected; test first.
-- C6. (built on `lane/completeness-2026-12`) Docs that are wrong: `docs/CI-CHECK.md` says `capant = "0.0"`; `docs/DESIGN.md` still says nothing is implemented and names signatures that differ from the crate (`check` error type, `generate` result).
-- C7. (built on `lane/completeness-2026-12`) Threat note for the matrix file: what is trusted (hand-edited and carried rows, `inherited`, environment facts) and what the engine never does.
-- C8. (built on `lane/completeness-2026-12` except `cargo-semver-checks`) Upgrade path: compatibility policy for the API, the matrix format and the MSRV; `cargo-semver-checks` and an MSRV (1.88) job in CI; the dependency-free claim asserted in CI (`docs/DESIGN.md` section 9).
-- C9. (built on `lane/completeness-2026-12`) A runnable selection example (needs, preferences, rejection reasons, loading a matrix file, handling `ParseError`).
-- C10. Publish: crates.io has 0.1.0 while `main` is newer (the PM publishes; request after C2-C6).
+- C2. (done, #33, 0.1.15) Matrix writer round trip: a config, environment, metadata or probe value holding `;` or a tab, and a `subject_kind` starting `#`, can make `write` produce a file that is refused, reads back different, or drops the row. Refuse or escape them.
+- C3. (done, #33, 0.1.15) Freshness: with `max_age_secs` set, a `probed_at` in the future must not count as fresh.
+- C4. (done, #33, 0.1.15) A panicking probe becomes `Unverified`, as `docs/DESIGN.md` section 5 says; today it unwinds out of `generate`. Timeouts stay the prober's job; say so.
+- C5. (done, #33, 0.1.15) `check` on a file with non-`capability` rows (the reader keeps them) must not fail it as unexpected; test first.
+- C6. (done, #33, 0.1.15) Docs that are wrong: `docs/CI-CHECK.md` says `capant = "0.0"`; `docs/DESIGN.md` still says nothing is implemented and names signatures that differ from the crate (`check` error type, `generate` result).
+- C7. (done, #33, 0.1.15) Threat note for the matrix file: what is trusted (hand-edited and carried rows, `inherited`, environment facts) and what the engine never does.
+- C8. (done: #33, 0.1.15; `cargo-semver-checks` job added after it) Upgrade path: compatibility policy for the API, the matrix format and the MSRV; `cargo-semver-checks` and an MSRV (1.88) job in CI; the dependency-free claim asserted in CI (`docs/DESIGN.md` section 9).
+- C9. (done, #33, 0.1.15) A runnable selection example (needs, preferences, rejection reasons, loading a matrix file, handling `ParseError`).
+- C10. Publish: crates.io had 0.1.14 on 2026-12-04 while `main` was 0.1.15 (the PM publishes).
