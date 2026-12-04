@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.15
 
 - fix: `write` no longer produces a file that reads back as something else: a fact map holding `;`, a tab or a line break (or a bad key), and a `subject_kind` starting `#`, are written `!unwritable`, which `parse` refuses.
 - fix: with `max_age_secs` set, a `yes` dated more than the window in the future is stale (it counted as fresh forever).
