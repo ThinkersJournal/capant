@@ -24,4 +24,4 @@ Read at `0cde77b` (0.1.14). Rows are taken in order.
 - C7. (done, #33, 0.1.15) Threat note for the matrix file: what is trusted (hand-edited and carried rows, `inherited`, environment facts) and what the engine never does.
 - C8. (done: #33, 0.1.15; `cargo-semver-checks` job added after it) Upgrade path: compatibility policy for the API, the matrix format and the MSRV; `cargo-semver-checks` and an MSRV (1.88) job in CI; the dependency-free claim asserted in CI (`docs/DESIGN.md` section 9).
 - C9. (done, #33, 0.1.15) A runnable selection example (needs, preferences, rejection reasons, loading a matrix file, handling `ParseError`).
-- C10. Publish: crates.io had 0.1.14 on 2026-12-04 while `main` was 0.1.15 (the PM publishes).
+- C10. (done) 0.1.15 published 2026-12-04, tag `v0.1.15` on `5951c2ec`.
