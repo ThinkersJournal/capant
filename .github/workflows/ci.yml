@@ -99,6 +99,14 @@ jobs:
           cat tree.txt
           test "$(wc -l < tree.txt)" -eq 1
 
+  semver:
+    name: semver-checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Compares the public API with the newest release on crates.io.
+      - uses: obi1kenobi/cargo-semver-checks-action@ca1782ea2c032f531b2c3fc696c447fa4962536d # v2
+
   # Advisory only (CireSnave 2026-10-23): not a required check.
   portfolio:
     permissions:

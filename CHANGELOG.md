@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.16
+
+- ci: a `semver-checks` job compares the public API with the newest crates.io release; docs updated. No code behaviour change.
+
 ## 0.1.15
 
 - fix: `write` no longer produces a file that reads back as something else: a fact map holding `;`, a tab or a line break (or a bad key), and a `subject_kind` starting `#`, are written `!unwritable`, which `parse` refuses.
