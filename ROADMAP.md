@@ -25,3 +25,11 @@ Read at `0cde77b` (0.1.14). Rows are taken in order.
 - C8. (done: #33, 0.1.15; `cargo-semver-checks` job added after it) Upgrade path: compatibility policy for the API, the matrix format and the MSRV; `cargo-semver-checks` and an MSRV (1.88) job in CI; the dependency-free claim asserted in CI (`docs/DESIGN.md` section 9).
 - C9. (done, #33, 0.1.15) A runnable selection example (needs, preferences, rejection reasons, loading a matrix file, handling `ParseError`).
 - C10. (done) 0.1.15 published 2026-12-04, tag `v0.1.15` on `5951c2ec`.
+
+## From the fresh-eyes README trial (`docs/FRESH-EYES-TRIAL.md`, 2026-12-04)
+
+README gaps were fixed as text. These need code, each with a negative control, by 2027-01-15.
+
+- C11. (due 2027-01-15) `Report` implements `Display`, naming each failing field and the direction of `missing` and `unexpected`.
+- C12. (due 2027-01-15) `Evaluation` offers an iterator over the providers that do not qualify, beside `satisfying()`.
+- C13. (due 2027-01-15) A `no row` rejection says when rows for that backend exist under another version or config.

@@ -1,0 +1,108 @@
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+# Fresh-eyes README trial
+
+- **Date:** 2026-12-04.
+- **Who:** a new subagent, model pinned to Sonnet, with no earlier work on this repository. **Limit:** it ran under the
+  same agent harness on the same machine, so (as it reports) its starting context held the portfolio and CapAnt
+  `CLAUDE.md` files and a git status. It was told to read nothing under the projects folder, the repository, its web
+  pages, docs.rs or the library source, and reports that it opened none; that was not independently checked.
+- **Given:** `README.md` as at tag `v0.1.15` (commit `5951c2e`), alone in an empty folder, and four tasks: run the
+  first example; write a matrix file; read it back and select; generate and check from a small project. The crate came
+  from crates.io (`=0.1.15`).
+- **Substitutions:** listed in the report. Local paths are redacted as `<trial>` and `<projects>`; nothing else is changed.
+
+## After the trial
+
+README text only:
+
+- Report 1, 3: a new compiled example reads a file with `parse` and lists the rejected providers from `entries()`.
+- Report 2: the examples and docs are now said to be in the repository, with its address.
+- Report 4 to 8, 10, and the `stale` observation: a new "About that example" list and two comments.
+- The pointer to a file outside the repository is removed.
+
+Not changed: report 9, the `Surface`, column and status-line observations. The new example is compiled and run by
+`cargo test`; no second stranger has read the new text. Code gaps are ROADMAP rows C11 to C13.
+
+## The report, as returned
+
+## First-use trial of `capant` 0.1.15
+
+Versions: capant 0.1.15 (crates.io, `=0.1.15`), cargo 1.100.1 (3acc79c0c 2026-11-05), rustc 1.100.1 (20ddd0171 2026-11-25).
+
+All four tasks succeeded. Tasks 3 and 4 needed compiler probing, because the README does not give enough of the API.
+
+### Tasks and observed output
+
+**1. README examples: pass.** All four `rust` blocks compiled and ran unchanged inside `fn main()`, each in its own binary, with all asserts passing (I added a final `println!`).
+
+**2. Write a matrix file: pass**, with 3 invented backends (`redish`, `diskish`, `toy`), after one compile error (`State::No` needs a `Reason`). `write(&matrix)` produced a tab-separated file:
+```
+subject_kind  subject  backend  version  config  enabled  reason   metadata           note  probed_at
+capability    kv.get   redish   1                yes               probe=hand::check        1970-01-01T00:16:40Z
+capability    kv.ttl   diskish  1                no      missing
+capability    kv.ttl   toy      1                yes
+```
+
+**3. Read back in a separate binary and select: pass.**
+```
+warnings: []
+OK  redish
+NO  provider `diskish` is not certified for: kv.ttl [no (missing)]
+NO  provider `toy` is not certified for: kv.ttl [unverified (no evidence)]
+NO  provider `ghost` is not certified for: kv.get [unverified (no row)] kv.ttl [unverified (no row)]
+unknown name: Err("no provider named `nobody` is registered")
+version 2: provider `redish` is not certified for: kv.get [unverified (no row)] kv.ttl [unverified (no row)]
+```
+A damaged file gave `BadEnabled { line: 2, value: "yess" }`.
+
+**4. Generate with my own probes and check: pass.** My probes simulate backends; they test nothing real.
+
+| Case | Result |
+|---|---|
+| Fresh check | `ok=true`, exit 0 |
+| Clock +600 s | `ok=true`, so differing `probed_at` values did not count as drift |
+| Probe behaviour changed | `ok=false`, one `missing` and one `unexpected` line, exit 1 |
+| Clock +7200 s | `ok=false`, `stale: ["kv.get on redish", "kv.ttl on redish", "kv.get on diskish"]`, exit 1 |
+| Committed file hand-edited from `no` to `yes` | `ok=false`, `missing` and `unexpected` |
+| Row deleted | `ok=false`, `missing` |
+
+The exit codes come from my own `std::process::exit`.
+
+### README problems, most serious first
+
+1. **No way shown to read a matrix file.** The README says matrices "live in a plain text file" and shows only `write` and `check`. I tried `read`, `Matrix::parse`, `Matrix::read`, `Matrix::from_str` and `str::parse`. The answer is the free function `parse(&str) -> Result<Parsed, ParseError>`; the matrix is `.matrix`, and there is also `.warnings`. I learned both from compiler errors. This blocks the main "write now, select later" use.
+2. **The route to the full example is unusable for a crates.io user.** `cargo run --example select` in my project gives `error: no example target named 'select'`. The README does not say it needs a repository checkout, and gives no repository link. The `docs/...` and `ROADMAP.md` references are bare paths too.
+3. **No way shown to list rejected providers.** The README says CapAnt "says why each other one did not [qualify]", but shows only `check(name)` for a name you already know. There is no `rejected()`. I found `eval.entries()` through a private-field error, then called `check(e.provider.as_str())` on each.
+4. **`check`'s report is barely described.** Only `is_ok()` and `stale` appear. It also has `parse_error`, `warnings`, `missing`, `unexpected`, `reordered` and `carried`, which I saw only by debug-printing. `Report` has no `Display`. The direction has to be worked out: `missing` is in the fresh run but not the committed file, and `unexpected` is the reverse.
+5. **No real CI shape in the README.** The example uses fixed times (`1_000`). It does not say that `now` is `i64` (`Timestamp`); I passed `u64` from `SystemTime` and got E0308. It does not say how to take current time, whether differing timestamps count as drift (they did not in my run), or how to fail the job. It defers to `docs/CI-CHECK.md`.
+6. **`can_probe` is unexplained.** Returning `false` wrote `enabled=no` with reason `UNVERIFIED: not set up`. I had to run it to find out.
+7. **Unverified is written as `enabled=no`.** This is confusing for a reviewer reading the file, given the "No evidence means `unverified`" message. A comment in block 4 mentions it for one case. Reading the file back did keep it as `unverified (not set up)`.
+8. **The fourth argument of `generate` is unexplained.** It is always `&Matrix::new()`. I guess it is the previous matrix and relates to `carried`, but I did not test that.
+9. **Building a matrix by hand is under-shown.** `State::No` takes a `Reason`, and only `Reason::Missing` appears anywhere, inside `Outcome::Fail`.
+10. **The `std::fs::write("capabilities/matrix.tsv", ...)` comment** would fail if the directory does not exist. I created it first.
+
+### Smaller observations
+- `stale` listed the three `yes` rows but not the old `no` row that had a probe. "Rows older than `max_age_secs` are listed in `stale`" suggests all of them would be.
+- `.tsv` is only implied by the filename. The columns `config`, `metadata` and `note` are not explained.
+- The meaning of `Surface`'s `"1"` is explained only briefly. Changing it to `"2"` yields `unverified (no row)`, with no hint that rows exist for another version.
+- The last line points to "PORTFOLIO-ROADMAP.md in the PM's tree", which means nothing to an outside user.
+- The status note "the newest version on crates.io may be older than this README" leaves you unsure which API you have.
+- The rejection messages themselves were clear and useful.
+
+### Substitutions
+- `cargo add capant@=0.1.15` instead of `cargo add capant`.
+- Invented backends and simulated probes.
+- Staleness and later runs simulated by offsetting `now` with a `SKEW` variable; behaviour change simulated with `FLIP`.
+- Separate binaries in one project served as the "separate programs".
+
+### Not tried
+`generate` with a previous matrix (`carried`), `reordered`, `Config`, environment or surface matching, `resolve` beyond block 2, any `Policy` field other than `max_age_secs`, an actual CI workflow, and the examples and docs the README mentions.
+
+### Off limits: disclosures
+- I opened no off-limits files, web pages, docs.rs or rustdoc.
+- Compiler errors quoted a few lines and paths from the crate's registry source (the signatures around `Row::capability`, `Matrix::new`, `from_rows` and `Context::new`). I did not open those files.
+- My starting context already contained the portfolio and CapAnt `CLAUDE.md` files and a git status for `<projects>\capant`. They contain no API information, and I read nothing under `<projects>`.
+- One slip against "work only in the trial folder": I copied my own matrix file to `/tmp/m.bak`, then deleted it.
+- I used no messaging tools and pushed or published nothing.
+
+Trial projects are in `<trial>\ex1` and `<trial>\small`.
