@@ -77,7 +77,7 @@ let why = eval.check("mem").unwrap_err().to_string();
 assert!(why.contains("kv.atomic_replace [unverified (no evidence)]"), "{why}");
 ```
 
-Reading the file back is `parse`. `entries()` is every provider, qualifying ones first, so the rejected ones are those with `satisfies` false:
+Reading the file back is `parse`. `entries()` is every provider, qualifying ones first; `rejected()` is those that do not qualify. A `no row` rejection also says when that capability is recorded for the same backend under another version or config:
 
 ```rust
 use capant::*;
@@ -151,7 +151,7 @@ About that example:
 - `now` is a `Timestamp`, which is `i64` seconds since the epoch. The fixed numbers stand in for the current time: take it from `std::time::SystemTime` and convert it to `i64`.
 - `can_probe` returning `false` means this machine cannot reach that provider. `generate` then keeps its rows from the committed matrix if there is exactly one per capability and every `yes` names its probe (a kept `yes` is marked inherited, and is not verified by this run). Otherwise its rows are `unverified (not set up)`.
 - In the file an unverified row has `enabled` = `no` and a `reason` starting `UNVERIFIED:` (or reading `no probe for this capability yet`); it reads back as unverified, not as `no`.
-- A `Report` has no `Display`: print its fields. `parse_error` and `warnings` are about the committed file; `missing` lines are in the fresh run but not in the committed file, `unexpected` lines the reverse; `reordered` is the same lines in another order; `stale` is committed `yes` rows that are too old; `carried` is inherited rows, listed for review and never a failure. `probed_at` is not compared. Failing the job is yours: exit non-zero when `!report.is_ok()`.
+- Printing a `Report` (`{report}`) gives one line per problem, starting with the field's name, or `ok`. `parse_error` and `warnings` are about the committed file; `missing` lines are in the fresh run but not in the committed file, `unexpected` lines the reverse; `reordered` is the same lines in another order; `stale` is committed `yes` rows that are too old; `carried` is inherited rows, listed for review only: never a failure and not printed. `probed_at` is not compared. Failing the job is yours: exit non-zero when `!report.is_ok()`. (`Display`, `rejected()` and the version/config hint are newer than 0.1.16.)
 
 In a checkout of the repository (https://github.com/ThinkersJournal/capant; the paths below are in it), `cargo run --example select` shows a whole selection from a matrix file, with the reasons for each rejection. `docs/COMPATIBILITY.md` says what an upgrade may change, and `docs/THREAT-NOTE-MATRIX.md` what a matrix file is trusted for.
 

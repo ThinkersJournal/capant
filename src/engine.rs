@@ -170,6 +170,10 @@ pub struct Resolved {
     pub inherited: bool,
     /// The evidence of the row that decided the state, if any row did.
     pub evidence: Option<Evidence>,
+    /// Only when the state is `Unverified(NoRow)`: where this capability *is* recorded for one of
+    /// the provider's backends, under a version or config that none of its surfaces matches. A hint
+    /// for the reader; those rows grant nothing.
+    pub elsewhere: Vec<Surface>,
 }
 
 fn is_stale(ev: &Evidence, ctx: &Context) -> bool {
@@ -266,6 +270,7 @@ pub fn resolve(
             state: State::No(r),
             inherited: false,
             evidence: Some(row.evidence.clone()),
+            elsewhere: Vec::new(),
         };
     }
     if let Some((inherited, row)) = yes {
@@ -273,6 +278,7 @@ pub fn resolve(
             state: State::Yes,
             inherited,
             evidence: Some(row.evidence.clone()),
+            elsewhere: Vec::new(),
         };
     }
     match unverified {
@@ -280,13 +286,52 @@ pub fn resolve(
             state: State::Unverified(w),
             inherited: false,
             evidence: Some(row.evidence.clone()),
+            elsewhere: Vec::new(),
         },
         None => Resolved {
             state: State::Unverified(Why::NoRow),
             inherited: false,
             evidence: None,
+            elsewhere: elsewhere(matrix, provider, id),
         },
     }
+}
+
+/// The distinct places, in row order, where `id` is recorded for a backend of `provider`. Called
+/// only when no row matched, so each differs from every surface in version or config.
+fn elsewhere(matrix: &Matrix, provider: &Provider, id: &CapabilityId) -> Vec<Surface> {
+    let mut found: Vec<Surface> = Vec::new();
+    for row in matrix.rows() {
+        if row.subject_kind != "capability"
+            || &row.subject != id
+            || !provider.surfaces.iter().any(|s| s.backend == row.backend)
+        {
+            continue;
+        }
+        let at = Surface::new(row.backend.clone(), row.version.clone(), row.config.clone());
+        if !found.contains(&at) {
+            found.push(at);
+        }
+    }
+    found
+}
+
+/// `rows exist for mem version 1; mem version 3 with os=linux`.
+fn elsewhere_hint(places: &[Surface]) -> Option<String> {
+    if places.is_empty() {
+        return None;
+    }
+    let list: Vec<String> = places
+        .iter()
+        .map(|s| {
+            let mut t = format!("{} version {}", s.backend, s.version);
+            if !s.config.is_empty() {
+                t.push_str(&format!(" with {}", s.config));
+            }
+            t
+        })
+        .collect();
+    Some(format!("rows exist for {}", list.join("; ")))
 }
 
 /// Whether an outcome is for a required or a preferred capability.
@@ -313,6 +358,8 @@ pub struct NeedOutcome {
     pub inherited: bool,
     /// The deciding row's evidence.
     pub evidence: Option<Evidence>,
+    /// For `Unverified(NoRow)`: see [`Resolved::elsewhere`].
+    pub elsewhere: Vec<Surface>,
 }
 
 impl NeedOutcome {
@@ -327,6 +374,9 @@ impl NeedOutcome {
             if !e.is_empty() {
                 s.push_str(&format!(" ({e})"));
             }
+        }
+        if let Some(hint) = elsewhere_hint(&self.elsewhere) {
+            s.push_str(&format!(" [{hint}]"));
         }
         s
     }
@@ -390,6 +440,9 @@ impl fmt::Display for Unmet {
                     State::Unverified(w) => write!(f, " {} unverified({w})", o.id)?,
                     State::Yes => {}
                 }
+                if let Some(hint) = elsewhere_hint(&o.elsewhere) {
+                    write!(f, " ({hint})")?;
+                }
             }
             f.write_str("]")?;
         }
@@ -417,6 +470,9 @@ impl fmt::Display for CheckError {
                 write!(f, "provider `{}` is not certified for:", u.provider)?;
                 for o in &u.missing {
                     write!(f, " {} [{}]", o.id, o.state)?;
+                    if let Some(hint) = elsewhere_hint(&o.elsewhere) {
+                        write!(f, " ({hint})")?;
+                    }
                 }
                 Ok(())
             }
@@ -465,6 +521,12 @@ impl Evaluation {
     /// The providers that satisfy the whole need, best first.
     pub fn satisfying(&self) -> impl Iterator<Item = &Entry> {
         self.entries.iter().filter(|e| e.satisfies)
+    }
+
+    /// The providers that do not qualify, in ranked order: every entry [`Evaluation::satisfying`]
+    /// leaves out. [`Entry::unmet`] says what each lacks.
+    pub fn rejected(&self) -> impl Iterator<Item = &Entry> {
+        self.entries.iter().filter(|e| !e.satisfies)
     }
 
     /// Re-check one provider (what `open_named` does): `Ok` only if it satisfies.
@@ -551,6 +613,7 @@ pub fn evaluate(
                     state: r.state,
                     inherited: r.inherited,
                     evidence: r.evidence,
+                    elsewhere: r.elsewhere,
                 }
             };
             let mut outcomes: Vec<NeedOutcome> = need
