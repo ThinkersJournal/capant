@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.17
+
+- docs: fresh-eyes README trial record and README gap fixes, including a new compiled example; ROADMAP rows C11-C13. No code behaviour change.
+
 ## 0.1.16
 
 - ci: a `semver-checks` job compares the public API with the newest crates.io release; docs updated. No code behaviour change.

@@ -77,6 +77,35 @@ let why = eval.check("mem").unwrap_err().to_string();
 assert!(why.contains("kv.atomic_replace [unverified (no evidence)]"), "{why}");
 ```
 
+Reading the file back is `parse`. `entries()` is every provider, qualifying ones first, so the rejected ones are those with `satisfies` false:
+
+```rust
+use capant::*;
+
+// In your project: `std::fs::read_to_string("capabilities/matrix.tsv")`.
+let matrix = Matrix::from_rows(vec![
+    Row::capability(CapabilityId::new("kv.get").unwrap(), "mem", "1", State::Yes).evidence(Evidence::probe("kv::get")),
+    Row::capability(CapabilityId::new("kv.get").unwrap(), "fs", "1", State::No(Reason::Missing)),
+]);
+let text = write(&matrix);
+
+let parsed = parse(&text).unwrap(); // `Parsed`; a damaged file is a `ParseError`
+assert!(parsed.warnings.is_empty()); // duplicate rows are reported here
+
+let provider = |name: &str| Provider::new(name, vec![Surface::new(name, "1", Config::new())]).unwrap();
+let need = Need::new(vec![CapabilityId::new("kv.get").unwrap()]);
+let eval = evaluate(&[provider("mem"), provider("fs")], &need, &parsed.matrix, &Context::new(0, Config::new())).unwrap();
+
+let rejected: Vec<String> = eval
+    .entries()
+    .iter()
+    .filter(|e| !e.satisfies)
+    .map(|e| eval.check(&e.provider).unwrap_err().to_string())
+    .collect();
+assert_eq!(rejected.len(), 1);
+assert!(rejected[0].contains("kv.get"), "{}", rejected[0]);
+```
+
 Matrices also live in a plain text file, so a reviewer can read what each backend is claimed to do and CI can fail when the file drifts. You supply a `Prober` that runs one real check per provider and capability; `generate` runs it, `write` makes the file, and `check` compares a committed file with a fresh run:
 
 ```rust
@@ -102,24 +131,32 @@ let caps = [id("kv.get"), id("kv.ttl"), id("kv.watch")];
 let policy = Policy { max_age_secs: Some(3600), ..Policy::default() };
 let at = |now| Context { policy: policy.clone(), ..Context::new(now, Config::new()) };
 
-// Commit this text (`std::fs::write("capabilities/matrix.tsv", &committed)`).
+// Commit this text (create `capabilities/` first, then `std::fs::write("capabilities/matrix.tsv", &committed)`).
+// The fourth argument of `generate` is the committed matrix, used below; the first run has none.
 let committed = write(&generate(&providers, &caps, &Probes, &Matrix::new(), &at(1_000)));
 
 // CI: probe again and compare. Same moment: ok.
 let fresh = generate(&providers, &caps, &Probes, &Matrix::new(), &at(1_000));
 assert!(check(&committed, &fresh, &at(1_000)).is_ok());
 
-// Rows older than `max_age_secs` are listed in `stale` and fail the check, so re-probe and re-commit.
+// `yes` rows older than `max_age_secs` are listed in `stale` and fail the check, so re-probe and re-commit.
 let later = at(1_000 + 7_200);
 let fresh = generate(&providers, &caps, &Probes, &Matrix::new(), &later);
 let report = check(&committed, &fresh, &later);
 assert!(!report.is_ok() && !report.stale.is_empty());
 ```
 
-`cargo run --example select` shows a whole selection from a matrix file, with the reasons for each rejection. `docs/COMPATIBILITY.md` says what an upgrade may change, and `docs/THREAT-NOTE-MATRIX.md` what a matrix file is trusted for.
+About that example:
+
+- `now` is a `Timestamp`, which is `i64` seconds since the epoch. The fixed numbers stand in for the current time: take it from `std::time::SystemTime` and convert it to `i64`.
+- `can_probe` returning `false` means this machine cannot reach that provider. `generate` then keeps its rows from the committed matrix if there is exactly one per capability and every `yes` names its probe (a kept `yes` is marked inherited, and is not verified by this run). Otherwise its rows are `unverified (not set up)`.
+- In the file an unverified row has `enabled` = `no` and a `reason` starting `UNVERIFIED:` (or reading `no probe for this capability yet`); it reads back as unverified, not as `no`.
+- A `Report` has no `Display`: print its fields. `parse_error` and `warnings` are about the committed file; `missing` lines are in the fresh run but not in the committed file, `unexpected` lines the reverse; `reordered` is the same lines in another order; `stale` is committed `yes` rows that are too old; `carried` is inherited rows, listed for review and never a failure. `probed_at` is not compared. Failing the job is yours: exit non-zero when `!report.is_ok()`.
+
+In a checkout of the repository (https://github.com/ThinkersJournal/capant; the paths below are in it), `cargo run --example select` shows a whole selection from a matrix file, with the reasons for each rejection. `docs/COMPATIBILITY.md` says what an upgrade may change, and `docs/THREAT-NOTE-MATRIX.md` what a matrix file is trusted for.
 
 `docs/CI-CHECK.md` turns this into a runnable CI check with its GitHub Actions workflow; `docs/DESIGN.md` has the file format and the reasoning.
 
 Status: early release (0.1.x); the API may still change before 1.0. The newest version on crates.io may be older than this README; the example works on it either way. See `ROADMAP.md`.
 
-Part of the ant family of shared building blocks (names and rulings: PORTFOLIO-ROADMAP.md in the PM's tree). Licensed under MIT OR Apache-2.0.
+Part of the ant family of shared building blocks. Licensed under MIT OR Apache-2.0.
