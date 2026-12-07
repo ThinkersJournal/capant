@@ -106,3 +106,14 @@ The exit codes come from my own `std::process::exit`.
 - I used no messaging tools and pushed or published nothing.
 
 Trial projects are in `<trial>\ex1` and `<trial>\small`.
+
+## Second trial, 2026-12-06 (C16)
+
+- **Who:** a new Sonnet subagent, same harness and same limit as above (its starting context held the portfolio and CapAnt `CLAUDE.md` files; it reports opening no repository file, source, docs.rs or web page, and that two compiler errors printed registry paths it did not open; not independently checked).
+- **Given:** `README.md` at tag `v0.1.16` (`a9e6dab`, the newest published version), alone in an empty folder, the same four tasks, `capant = "=0.1.16"` from crates.io.
+- **Result:** all four tasks passed; the four README code blocks compiled as written (it ran the first).
+- **Caveat:** `v0.1.16` predates the README fixes of the first trial (#35), so most of what it found was already fixed on `main`: reading a file back with `parse` and `Parsed`, what `Report` holds and its `missing`/`unexpected` direction, the repository address, the dead `PORTFOLIO-ROADMAP.md` pointer and the `capabilities/` directory.
+
+Still true on `main` after #35, fixed as README text in the "matrix file" paragraph: the column list, that `generate` returns a `Matrix` which `write` and `check` take, that rows follow the order given to `generate`, and which damage `parse` refuses. Not changed: `Provider::id()` being `Display` and the other variants of `Outcome`, `Reason` and `Why` (rustdoc has them); no second stranger has read the new paragraph.
+
+Code gaps: none new. The reader's need for `Report` printing is C11.
