@@ -33,3 +33,12 @@ README gaps were fixed as text. These need code, each with a negative control, b
 - C11. (done, not yet released) `Report` implements `Display`, naming each failing field and the direction of `missing` and `unexpected`.
 - C12. (done, not yet released) `Evaluation` offers an iterator over the providers that do not qualify, beside `satisfying()`.
 - C13. (done, not yet released) A `no row` rejection says when rows for that backend exist under another version or config.
+
+## From pm-ants, 2026-12-06
+
+- C14. (done on branch `feat/c14-c15`) Matrix parser hardening: `tests/hardening.rs` feeds `parse` huge lines, 1M rows, NUL bytes, invalid UTF-8 (stops at the `&str` boundary; the lossy form is handled), CRLF and lone-CR mixes and duplicate keys; each case returns `ParseError` or a legal `Ok`, never panics or hangs, with a control per case. No parser change was needed. Ids have no length cap (a megabyte-long well-formed id is accepted).
+- C15. (done on branch `feat/c14-c15`) `docs/ADOPTION.md` refreshed (R6) against `origin/main` of PersistAnt 0.21.1, AntSpawn 0.0.147 and ConfigurAnt 0.10.0: PersistAnt's P-a is done; P-b/P-c and ConfigurAnt's typed `Needs` unchanged.
+- C16. (done on branch `feat/c14-c15`) Fresh-eyes trial of the newest published version (0.1.16, Sonnet subagent, README only, four tasks): all passed; README gaps fixed as text (matrix-file paragraph); no new code gap (printing a `Report` is C11). `docs/FRESH-EYES-TRIAL.md`.
+- C17. (read 2026-12-06, no change made) Dependency and MSRV read: CapAnt has no dependencies and no dev-dependencies, so none is behind. MSRV 1.88 is the project's choice (stable is 1.100.1). Behind: C18, C19.
+- C18. (done in #36, head `fa67efa`) `actions/checkout` v4 to v7.0.1 (`3d3c42e5`), all 9 uses in `ci.yml` plus `docs/CI-CHECK.md` and `examples/capant_check/capant-check.yml`; nothing left behind. `cargo-deny-action` v2 and `cargo-semver-checks-action` v2 are on current majors; `dtolnay/rust-toolchain` is pinned to `stable`.
+- C19. (done on branch `feat/c14-c15`, CI not yet run) `portfolio.yml` pin moved from coderipper `467fd259` (0.48.1) to `e2e7fb0adb5f0037c02284f3fa1f2aca683a8fec` (tag `v0.48.19`). `ci.yml` runs on pull requests only, so the new pin is first exercised when this branch's PR opens; the local `coderipper` is 0.48.1, so a local sweep (clean) did not test 0.48.19. The PM allocates the version.
