@@ -3,6 +3,7 @@
 //! (`docs/DESIGN.md` section 5).
 
 use std::collections::BTreeSet;
+use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use crate::{
@@ -196,6 +197,44 @@ impl Report {
             && self.unexpected.is_empty()
             && !self.reordered
             && self.stale.is_empty()
+    }
+}
+
+/// One line per problem, each starting with the name of the field it comes from; `ok` when
+/// [`Report::is_ok`]. [`Report::carried`] is not a problem and is not printed.
+impl fmt::Display for Report {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if self.is_ok() {
+            return f.write_str("ok");
+        }
+        let mut lines = Vec::new();
+        if let Some(e) = &self.parse_error {
+            lines.push(format!("parse_error (committed file refused): {e}"));
+        }
+        for w in &self.warnings {
+            match w {
+                Warning::Duplicate { line, key } => lines.push(format!(
+                    "warnings (committed file): line {line}: duplicate row {key}"
+                )),
+            }
+        }
+        for l in &self.missing {
+            lines.push(format!(
+                "missing (in the fresh run, not in the committed file): {l}"
+            ));
+        }
+        for l in &self.unexpected {
+            lines.push(format!(
+                "unexpected (in the committed file, not in the fresh run): {l}"
+            ));
+        }
+        if self.reordered {
+            lines.push("reordered: same lines as the fresh run, in another order".to_owned());
+        }
+        for s in &self.stale {
+            lines.push(format!("stale (committed yes): {s}"));
+        }
+        f.write_str(&lines.join("\n"))
     }
 }
 

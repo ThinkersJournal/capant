@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.18
+
+- `Report` implements `Display`: one line per failing field, saying which side `missing` and `unexpected` lines are on (C11).
+- `Evaluation::rejected()` iterates the providers that do not qualify (C12).
+- A `no row` outcome says where that capability is recorded for the same backend under another version or config: new `elsewhere` field on `Resolved` and `NeedOutcome`, shown by `explain` and the `Unmet` and `CheckError` messages (C13).
+
 ## 0.1.17
 
 - docs: fresh-eyes README trial record and README gap fixes, including a new compiled example; ROADMAP rows C11-C13. No code behaviour change.

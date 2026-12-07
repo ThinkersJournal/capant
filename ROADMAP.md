@@ -30,6 +30,6 @@ Read at `0cde77b` (0.1.14). Rows are taken in order.
 
 README gaps were fixed as text. These need code, each with a negative control, by 2027-01-15.
 
-- C11. (due 2027-01-15) `Report` implements `Display`, naming each failing field and the direction of `missing` and `unexpected`.
-- C12. (due 2027-01-15) `Evaluation` offers an iterator over the providers that do not qualify, beside `satisfying()`.
-- C13. (due 2027-01-15) A `no row` rejection says when rows for that backend exist under another version or config.
+- C11. (done, not yet released) `Report` implements `Display`, naming each failing field and the direction of `missing` and `unexpected`.
+- C12. (done, not yet released) `Evaluation` offers an iterator over the providers that do not qualify, beside `satisfying()`.
+- C13. (done, not yet released) A `no row` rejection says when rows for that backend exist under another version or config.
