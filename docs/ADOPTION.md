@@ -4,6 +4,30 @@ Docs only. Which of each consumer's own capability code CapAnt could still repla
 
 **Refs read** (`git show origin/main:<path>` after `git fetch`, 2026-10-31): PersistAnt `c4ed00e`, AntSpawn `ecb6f76`, ConfigurAnt `4220fa1`. CapAnt `7639c53` (0.1.1; crates.io latest is 0.1.0). Not read: PersistAnt's `registry`/`Handle` bodies and its CI jobs; ConfigurAnt's `edit.rs`.
 
+## Refresh, 2026-12-06 (C15)
+
+Re-read against current `origin/main` after `git fetch` (same method as R6, `git show` and `git grep` on `origin/main`, no working tree): PersistAnt `ea7ae45` (0.21.1; the task named 0.21.0), AntSpawn `620c70a` (0.0.147), ConfigurAnt `a6910d4` (0.10.0). CapAnt `f438cfb` (0.1.17). Where the R6 text below differs from this section, this section wins. Not read: PersistAnt's `registry` bodies and CI jobs, ConfigurAnt's `edit.rs`. Counts below are `git grep` line counts at those refs, not call counts.
+
+**What changed since R6** (R6 read PersistAnt `c4ed00e`, AntSpawn `ecb6f76`, ConfigurAnt `4220fa1`; 94, 90 and 52 commits later):
+
+| Consumer | Change | Effect on this review |
+|---|---|---|
+| PersistAnt | `82dcaad` (0.13.8, #188): `Matrix::lookup` is answered by `capant::resolve` (`matrix.rs:136`) over `Matrix::to_capant`; `51cc79f` made it honour `os`. Dependency is `capant = "0.1.15"` (`crates/persistant-core/Cargo.toml:14`). | **P-a is done.** The second scan is gone; the R6 recommendation B has been carried out by PersistAnt's lane. |
+| AntSpawn | `7b67676` (#132): `capant` 0.1.0 to 0.1.15. Still `capant::evaluate`/`check` in `launcher.rs`, `pub use capant::{Matrix, Row}` in `matrix.rs`, `capant::generate`/`write`/`check` in `examples/matrix.rs`. | No new replaceable code. |
+| ConfigurAnt | `persistant` 0.21.0 (#130, BREAKING). Still no `capant` in `Cargo.toml` or any `.rs`; `Cargo.lock` has `capant` 0.1.16 through `persistant`. | Unchanged: nothing of CapAnt's is called. |
+
+**What CapAnt would still replace, now:**
+
+- **AntSpawn: nothing required.** The `Capability` enum (DESIGN D6) and the strictness layer in `matrix.rs` (unknown capability and duplicate row refused on read) are both still there and both still deliberate.
+- **PersistAnt: only the duplicate types, P-b and P-c, unchanged in kind.** `persistant-core` still defines its own `Config` (`config.rs:31`), `CapabilityId` (`id.rs:42`), `Reason` (`row.rs:9`, still the three words `missing`/`wrong`/`untested`, no `Other`), `Row` (`row.rs:142`), `Matrix` and `Lookup` (`matrix.rs:35`, `:8`), mapped to CapAnt's by `adapter.rs` and `Matrix::to_capant`. `.lookup(` or `Lookup::` appears on 104 lines in 11 files, up from 80 in 11 at R6 (`matrix.rs` 31, `provider.rs` 13, `persistant-kv/src/conformance.rs` 3, and the tests: `checked_in_matrix_*` 36, `capant_view.rs` 13, `matrix_reader_equivalence.rs` 4, `reexports.rs` 4; `CHANGELOG.md` mentions excluded). The cost of P-c grew with PersistAnt's matrix, not with anything in CapAnt.
+- **ConfigurAnt: unchanged.** `Needs { required: Vec<String>, order: Vec<String> }` (`module.rs:29`) is still opaque strings by design.
+
+**Recommendation, revised.** Stop at the current state (R6 option A is now where PersistAnt stands, since B is done). P-b/P-c remain a breaking change for PersistAnt's public API and a reason-vocabulary decision, and wait for PersistAnt's owner to ask; the larger `.lookup(` footprint makes them dearer, not cheaper. ConfigurAnt stays as it is. Nothing is blocked on CapAnt: no gap in 0.1.17 was found that these steps need.
+
+**Not checked:** whether `capant_view.rs` still compares every checked-in matrix row (only its line count was read); crates.io's latest `capant` (the figures above are what the consumers declare).
+
+The sections below are the R6 text of 2026-10-31, kept as written.
+
 ## 1. Where each stands
 
 | Consumer | CapAnt dep | Uses it for | Still its own |

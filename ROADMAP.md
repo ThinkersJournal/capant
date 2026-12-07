@@ -33,3 +33,8 @@ README gaps were fixed as text. These need code, each with a negative control, b
 - C11. (done, not yet released) `Report` implements `Display`, naming each failing field and the direction of `missing` and `unexpected`.
 - C12. (done, not yet released) `Evaluation` offers an iterator over the providers that do not qualify, beside `satisfying()`.
 - C13. (done, not yet released) A `no row` rejection says when rows for that backend exist under another version or config.
+
+## From pm-ants, 2026-12-06
+
+- C14. (done on branch `feat/c14-c15`) Matrix parser hardening: `tests/hardening.rs` feeds `parse` huge lines, 1M rows, NUL bytes, invalid UTF-8 (stops at the `&str` boundary; the lossy form is handled), CRLF and lone-CR mixes and duplicate keys; each case returns `ParseError` or a legal `Ok`, never panics or hangs, with a control per case. No parser change was needed. Ids have no length cap (a megabyte-long well-formed id is accepted).
+- C15. (done on branch `feat/c14-c15`) `docs/ADOPTION.md` refreshed (R6) against `origin/main` of PersistAnt 0.21.1, AntSpawn 0.0.147 and ConfigurAnt 0.10.0: PersistAnt's P-a is done; P-b/P-c and ConfigurAnt's typed `Needs` unchanged.
