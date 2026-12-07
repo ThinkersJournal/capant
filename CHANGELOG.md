@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.18
 
 - `Report` implements `Display`: one line per failing field, saying which side `missing` and `unexpected` lines are on (C11).
 - `Evaluation::rejected()` iterates the providers that do not qualify (C12).
