@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.19
+
+- Tests and docs: `tests/hardening.rs` (7 cases, each with a control, no parser change, C14); ADOPTION refreshed against PersistAnt 0.21.1, AntSpawn 0.0.147, ConfigurAnt 0.10.0 (C15); fresh-eyes trial of published 0.1.16 and a README matrix-file paragraph (C16); CI: portfolio coderipper pin moves to v0.48.19 (C19).
+
 ## 0.1.18
 
 - `Report` implements `Display`: one line per failing field, saying which side `missing` and `unexpected` lines are on (C11).
