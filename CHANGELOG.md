@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.21
+
+- Docs: a records file moves out of the public tree; ROADMAP C11-C19 marked released.
+
 ## 0.1.20
 
 - Docs: ROADMAP records the C20-C21 results.
