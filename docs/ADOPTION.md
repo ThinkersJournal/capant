@@ -4,6 +4,20 @@ Docs only. Which of each consumer's own capability code CapAnt could still repla
 
 **Refs read** (`git show origin/main:<path>` after `git fetch`, 2026-10-31): PersistAnt `c4ed00e`, AntSpawn `ecb6f76`, ConfigurAnt `4220fa1`. CapAnt `7639c53` (0.1.1; crates.io latest is 0.1.0). Not read: PersistAnt's `registry`/`Handle` bodies and its CI jobs; ConfigurAnt's `edit.rs`.
 
+## Refresh, 2026-12-15 (re-measure)
+
+Same method as the section below: `git fetch`, then `git show` and `git grep` on `origin/main`, no working tree. Refs: PersistAnt `d21f775` (0.29.6), AntSpawn `88c41c4` (0.3.0), ConfigurAnt `ba37abc` (0.12.0). CapAnt `5a1d673` (0.1.21; crates.io latest 0.1.20, from `cargo search`). Where the 2026-12-06 section differs from this one, this one wins. Not read: PersistAnt's `registry` bodies and CI jobs, ConfigurAnt's `edit.rs`, whether `capant_view.rs` still compares every row (its line count only).
+
+| Consumer | Now | Change since 2026-12-06 |
+|---|---|---|
+| PersistAnt | `capant = "0.1.15"` (`Cargo.toml:196`, `persistant-core/Cargo.toml:14`). `Matrix::lookup` is answered by `capant::resolve` (`matrix.rs:136`); `adapter.rs` calls `capant::parse` and `capant::write`. | Still P-a only. Own `Config`, `CapabilityId`, `Reason` (three words, no `Other`), `Row`, `Matrix`, `Lookup` remain. `.lookup(` or `Lookup::` is on 111 lines in 15 files (was 104 in 11); the new files are the `persistant-c`, `-node` and `-python` bindings and `checked_in_matrix_*` per backend. |
+| AntSpawn | `capant = "0.1.20"` (`Cargo.toml:35`). `capant::evaluate` in `launcher.rs:169`, `pub use capant::{Matrix, Row}` (`matrix.rs:13`), `capant::generate`/`write`/`check` in `examples/matrix.rs`. | Dependency moved 0.1.15 to 0.1.20. The `Capability` enum is still its own (DESIGN D6). Nothing new to replace. |
+| ConfigurAnt | No `capant` in any `Cargo.toml` or `.rs`; `Cargo.lock` has 0.1.16 through `persistant`. `Needs` is still `Vec<String>` (`module.rs:29`). | Unchanged. |
+
+Recommendation unchanged: stop here. P-b and P-c stay a breaking change that waits on PersistAnt's owner, and their footprint grew again (111 lines in 15 files) without any CapAnt gap behind it. PersistAnt is 5 patch releases behind on CapAnt (0.1.15 against 0.1.20); that is its own dependency-currency matter, not a gap.
+
+**Not checked:** that every file in the `.lookup(` count is a call and not a comment (line counts, not call counts).
+
 ## Refresh, 2026-12-06 (C15)
 
 Re-read against current `origin/main` after `git fetch` (same method as R6, `git show` and `git grep` on `origin/main`, no working tree): PersistAnt `ea7ae45` (0.21.1; the task named 0.21.0), AntSpawn `620c70a` (0.0.147), ConfigurAnt `a6910d4` (0.10.0). CapAnt `f438cfb` (0.1.17). Where the R6 text below differs from this section, this section wins. Not read: PersistAnt's `registry` bodies and CI jobs, ConfigurAnt's `edit.rs`. Counts below are `git grep` line counts at those refs, not call counts.
