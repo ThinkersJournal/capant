@@ -97,8 +97,15 @@ fn awkward_text_is_faithful_or_marked_and_refused() {
         let t = write(&m);
         match parse(&t) {
             Ok(p) => {
-                assert!(!t.contains("!unwritable"), "a marked file was accepted\n{t:?}");
-                assert_eq!(p.matrix.rows().len(), m.rows().len(), "a row was dropped\n{t:?}");
+                assert!(
+                    !t.contains("!unwritable"),
+                    "a marked file was accepted\n{t:?}"
+                );
+                assert_eq!(
+                    p.matrix.rows().len(),
+                    m.rows().len(),
+                    "a row was dropped\n{t:?}"
+                );
                 assert_eq!(write(&p.matrix), t, "write(parse(write(m))) differs\n{t:?}");
                 read_back += 1;
             }
@@ -111,4 +118,25 @@ fn awkward_text_is_faithful_or_marked_and_refused() {
     // Both arms must be exercised, or the sweep proves nothing about the other.
     assert!(read_back > 100, "only {read_back} matrices read back");
     assert!(refused > 100, "only {refused} matrices refused");
+}
+
+/// The two rows printed in the README's hand-written-file paragraph.
+#[test]
+fn the_readmes_hand_written_rows_parse_as_it_says() {
+    let header =
+        "subject_kind\tsubject\tbackend\tversion\tconfig\tenabled\treason\tmetadata\tnote\n";
+    let text = format!(
+        "{header}capability\tkv.get\tmem\t1\t\tyes\t\tprobe=kv::get\t\ncapability\tkv.get\tfs\t1\t\tno\tmissing\t\t\n"
+    );
+    let p = parse(&text).unwrap();
+    assert_eq!(p.matrix.rows().len(), 2);
+    assert_eq!(
+        p.matrix.rows()[0].evidence.probe.as_deref(),
+        Some("kv::get")
+    );
+    assert_eq!(p.matrix.rows()[1].state, State::No(Reason::Missing));
+    // Control: the same `yes` row without `probe=` has no probe in its evidence.
+    let bare = format!("{header}capability\tkv.get\tmem\t1\t\tyes\t\t\t\n");
+    let q = parse(&bare).unwrap();
+    assert_eq!(q.matrix.rows()[0].evidence.probe, None);
 }

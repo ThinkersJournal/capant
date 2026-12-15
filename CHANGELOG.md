@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.22
+
+- Tests: generated round-trip sweep (`tests/roundtrip_sweep.rs`). Docs: README gains a hand-written matrix file example and the `probe=` rule (second fresh-eyes trial); ADOPTION and AGENT-STACK-GAPS refreshed.
+
 ## 0.1.21
 
 - Docs: a records file moves out of the public tree; ROADMAP C11-C19 marked released.

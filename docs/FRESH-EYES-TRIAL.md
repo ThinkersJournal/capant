@@ -117,3 +117,10 @@ Trial projects are in `<trial>\ex1` and `<trial>\small`.
 Still true on `main` after #35, fixed as README text in the "matrix file" paragraph: the column list, that `generate` returns a `Matrix` which `write` and `check` take, that rows follow the order given to `generate`, and which damage `parse` refuses. Not changed: `Provider::id()` being `Display` and the other variants of `Outcome`, `Reason` and `Why` (rustdoc has them); no second stranger has read the new paragraph.
 
 Code gaps: none new. The reader's need for `Report` printing is C11.
+
+## Second trial: 0.1.20 (2026-12-15)
+
+- **Who and limit:** a new Sonnet subagent, README as at tag `v0.1.20` alone in an empty folder, crate `=0.1.20` from crates.io, the same four tasks. Same limit as above: same harness and machine; it reports opening nothing outside the trial folder, not independently checked.
+- **Result:** tasks 1, 3 and 4 passed as written. Task 2 (write a matrix file by hand) passed only after the subagent ran `write()` to see the format: the README showed no file and did not say where the probe goes (`probe=<id>` in `metadata`), so its hand file read back `unverified (no evidence)`.
+- **README text changed after it:** a literal two-row example file and the `probe=`, `config`, `metadata` and `reason` rules; the `Parsed` field names; a pin hint for the crate version; the version notes on `Display`, `rejected()` and the hint now say 0.1.18 and later. The rows are parsed by `tests/roundtrip_sweep.rs`. No second stranger has read the new text.
+- **Not changed:** the verbosity of `{:?}` on an evaluation error (the subagent used `Display`); only `Reason::Missing` is shown in the generate example.
