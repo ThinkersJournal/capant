@@ -4,6 +4,26 @@ Docs-only note for pm-ants' [TASK] (2026-11-21). Compares `C:\Projects\AGENT-STA
 
 Method: every capability id in the graph, listed with its providers and states (`provides` entries per project). "No provider" = zero `provides` rows. "Claude-only" = the only providers are Claude Code rows, which are `claimed` and not ours.
 
+## Refresh, 2026-12-15
+
+Re-read `C:\Projects\CAPABILITY-GRAPH.json` as it stood on disk on 2026-12-15 (41 capability ids; last tracked commit `b413bc7`, 2026-12-04, in `.portfolio-history.git`, and lanes edit the file, so the disk copy may be newer than that). `AGENT-STACK.md` was not re-read. A row is a reading of the graph, not a probe of any code. Where the sections below differ from this one, this one wins for graph state; their owner notes still stand.
+
+**Changed since 2026-11-21:**
+- `secretant` is now `built` for `secrets` (it was `none`). Row B `secrets` is closed.
+- `kv-cache` is a graph id (fuel `partial`), so row D "model-side cache" has its id; the policy half (Lightbulb) is still not a provider.
+- `tool-provider-vault` and `tool-provider-files` exist as ids. `tool-provider-vault` has no provider; `tool-provider-files` is editant `planned`.
+- `presents` now has a second use: lightbulb presents `run-model` from fuel. The open question in `SCOPING-PRESENTS-FIELD.md` (data and a definition missing) is narrower, not closed.
+
+**Still with no provider (3 of 41, plus the vault id):** `harness-adapter`, `budget-governor`, `eval-harness`; and `tool-provider-vault`. The PM's `gaps_noted_by_pm` also lists `observability` and `permission-policy`/`tool-host` outside Claude Code; `observability` has pm-tools `partial`, the other two are `claimed` by claude-code only.
+
+**Still only `claimed` or `none`:** `agent-loop` (claude-code, overmind), `context-window`, `session-store`, `tool-host`, `permission-policy` (claude-code only), `expose-program` (surfaceant `none`).
+
+**Still `partial` or `planned`:** `model-files`, `run-model`, `kv-cache`, `route-models`, `rank-signals`, `token-tools`, `knowledge-store`, `tool-providers`, `tool-provider-files`, `agent-lifecycle`, `wait-supervision`, `work-dispatch`, `merge-gate`, `observability`, `host-serve`, `alert-human`.
+
+**Unplaced** (the graph's `unplaced` list, unchanged): cpufish, capant, bonefish, rockfish, openclownfish, easyants, licence-tools, community, ThinkersFoundation, Humboldt, Thinker's Journal.
+
+**Not re-checked:** the owner statements in the Open and Owner-check sections below (agent-loop, editant, the PM rulings), whether the `budget-governor` note has since landed, and any project's code.
+
 ## A. No provider in the graph
 | Capability | Stack layer | Note |
 |---|---|---|
