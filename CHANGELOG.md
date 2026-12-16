@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (number allocated at the gate)
+## 0.1.26
 
 - Hub card shows a self-contained example (`examples/card.rs`, a whole program with an assert); `tests/card.rs` reads the card's range and runs the file. CI: coderipper portfolio workflow repinned to `v0.52.2` (`031706d9`). ROADMAP C30.
 
