@@ -1,5 +1,8 @@
 name = "CapAnt"
 sentence = "Declare what you need in order of importance, and get back the providers that satisfy it, with evidence."
-status = "not-ready"
-status_label = "Early release, fresh-eyes trial passed but unpublished fixes pending"
+status = "ready"
+install_url = "https://crates.io/crates/capant"
+install_snippet = "cargo add capant"
 docs = "https://github.com/ThinkersJournal/capant"
+example_path = "examples/select/main.rs"
+example_lines = [40, 47]
