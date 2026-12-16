@@ -139,3 +139,9 @@ Code gaps: none new. The reader's need for `Report` printing is C11.
 - **Reported and changed in the README:** what `Provider::id()` returns (`&str`), the fields of an `Evaluation` entry, and the `probed_at` format.
 - **Reported, not changed:** `generate` and `write` do no file I/O (the README already says to create the folder first); the other `Why` and `Reason` variants are learned from the examples only; the inherited-carry case was not tried. No fifth stranger has read the new text.
 
+## Fifth trial: 0.1.27 from the registry (2026-12-16)
+
+- **Who:** a new Sonnet subagent, README only (the `main` text at `88e27893`, tag `v0.1.27`, copied into an empty folder), with the crate added by a real `cargo add capant` (resolved 0.1.27, read on crates.io first). Told not to read the repository, the web or the crate source; it reports it opened none (not independently checked; same harness limit as the first trial).
+- **Result:** all five tasks passed: the five README blocks run; a six-row file of three invented backends is written and read back with 0 warnings, selection names each rejection; `generate` with a provider that cannot be probed gives `not set up` rows and `check` is ok; the hand-written sample (with the header the prose describes) parses with 0 warnings and `write` returns it byte for byte (155 bytes). Two compiler errors, both guesses about return types: `explain()` is a `Vec<String>`, `rejected()` an iterator.
+- **Reported and changed in the README:** the return types of `entries()`, `rejected()`, `satisfying()` and `explain()`; the `Reason::Other(String)` spelling; that an all-`not set up` matrix passes `check`.
+- **Reported, not changed:** the sample block omits the header line (the prose above it already says to add one); `Entry` is not given its own section; `Context::new` takes an `i64`. No sixth stranger has read the new text.
