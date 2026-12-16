@@ -128,4 +128,34 @@ mod tests {
             assert_eq!(parse(bad), None, "{bad}");
         }
     }
+
+    #[test]
+    fn each_fixed_position_is_checked_on_its_own() {
+        // Each form breaks exactly one of the length and the five separators plus `Z`.
+        let good = "2024-05-06T07:08:09Z";
+        assert!(parse(good).is_some(), "control");
+        for bad in [
+            "2024-05-06T07:08:09",
+            "2024x05-06T07:08:09Z",
+            "2024-05x06T07:08:09Z",
+            "2024-05-06x07:08:09Z",
+            "2024-05-06T07x08:09Z",
+            "2024-05-06T07:08x09Z",
+            "2024-05-06T07:08:09z",
+        ] {
+            assert_eq!(parse(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn thirty_day_months_end_on_the_thirtieth() {
+        for m in ["04", "06", "09", "11"] {
+            assert!(parse(&format!("2023-{m}-30T00:00:00Z")).is_some(), "{m}-30");
+            assert_eq!(parse(&format!("2023-{m}-31T00:00:00Z")), None, "{m}-31");
+        }
+        assert!(
+            parse("2023-05-31T00:00:00Z").is_some(),
+            "control: 31-day month"
+        );
+    }
 }
