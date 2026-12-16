@@ -131,3 +131,11 @@ Code gaps: none new. The reader's need for `Report` printing is C11.
 - **Result:** all four tasks passed: the five README blocks compile and run, a nine-row file of three invented backends round-trips with 0 warnings, selection names each rejection, and `check` returns ok, then fails with a `missing` line once a row is deleted. No compiler errors.
 - **Reported and changed in the README:** the pin `=0.1.20` was stale (now `=x.y.z`); a `struct` or `impl` goes outside `main`; when `probed_at` is written; the `examples/` are in the crate source but `cargo add` does not unpack it.
 - **Reported, not changed:** what `Provider::id()` returns (it is `&str`; the example already uses it), how a missing committed file is handled by `check`, a `Fail` outcome carrying `probe=` (the README line 122 comment covers it). The hand-written file sample was not tried. No fourth stranger has read the new text.
+
+## Fourth trial: 0.1.23 from the registry (2026-12-16)
+
+- **Who:** a new Sonnet subagent, README only (the `main` text, copied into an empty folder), with the crate added by a real `cargo add capant` from crates.io (resolved 0.1.23). Told not to read the repository, the web or the downloaded crate source; it reports it opened none (not independently checked; same harness limit as the first trial).
+- **Result:** all five tasks passed, with no compiler probe: the five README blocks run; a six-row file of three invented backends is written, read back with `parse` and selected from; `generate` with a provider that cannot be probed gives `not set up` rows and `check` is ok; the hand-written file from the README's `<TAB>` sample parses with 0 warnings and `write` returns it byte for byte. This is the first trial to try the hand-written sample.
+- **Reported and changed in the README:** what `Provider::id()` returns (`&str`), the fields of an `Evaluation` entry, and the `probed_at` format.
+- **Reported, not changed:** `generate` and `write` do no file I/O (the README already says to create the folder first); the other `Why` and `Reason` variants are learned from the examples only; the inherited-carry case was not tried. No fifth stranger has read the new text.
+

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.25
+
+- Docs: README says what `Provider::id()` returns, the fields of an `Evaluation` entry and the `probed_at` format (fourth fresh-eyes trial, from the registry, 0.1.23: 5 of 5 pass); mutation run of 0.1.23: 0 missed of 431 (ROADMAP C29).
+
 ## 0.1.24
 
 - Hub card `easyants-card.toml` is `ready` (install, docs, an 8-line example excerpt; no status label), with `tests/card.rs`. CI: coderipper portfolio workflow repinned to 0.52.0 (`ccde62b9`). ROADMAP C28.

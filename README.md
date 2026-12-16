@@ -77,7 +77,7 @@ let why = eval.check("mem").unwrap_err().to_string();
 assert!(why.contains("kv.atomic_replace [unverified (no evidence)]"), "{why}");
 ```
 
-Reading the file back is `parse`. `entries()` is every provider, qualifying ones first; `rejected()` is those that do not qualify. A `no row` rejection also says when that capability is recorded for the same backend under another version or config:
+Reading the file back is `parse`. `entries()` is every provider, qualifying ones first; `rejected()` is those that do not qualify. Each entry has `provider` (the id, a `String`), `satisfies` (a `bool`) and `outcomes`, and `explain()` gives one line per outcome. A `no row` rejection also says when that capability is recorded for the same backend under another version or config:
 
 ```rust
 use capant::*;
@@ -106,7 +106,7 @@ assert_eq!(rejected.len(), 1);
 assert!(rejected[0].contains("kv.get"), "{}", rejected[0]);
 ```
 
-Matrices also live in a plain text file, so a reviewer can read what each backend is claimed to do and CI can fail when the file drifts. You supply a `Prober` that runs one real check per provider and capability; `generate` runs it, `write` makes the file, and `check` compares a committed file with a fresh run:
+Matrices also live in a plain text file, so a reviewer can read what each backend is claimed to do and CI can fail when the file drifts. You supply a `Prober` that runs one real check per provider and capability (`Provider::id()` is a `&str`); `generate` runs it, `write` makes the file, and `check` compares a committed file with a fresh run:
 
 ```rust
 use capant::*;
@@ -153,7 +153,7 @@ About that example:
 - In the file an unverified row has `enabled` = `no` and a `reason` starting `UNVERIFIED:` (or reading `no probe for this capability yet`); it reads back as unverified, not as `no`.
 - Printing a `Report` (`{report}`) gives one line per problem, starting with the field's name, or `ok`. `parse_error` and `warnings` are about the committed file; `missing` lines are in the fresh run but not in the committed file, `unexpected` lines the reverse; `reordered` is the same lines in another order; `stale` is committed `yes` rows that are too old; `carried` is inherited rows, listed for review only: never a failure and not printed. `probed_at` is not compared. Failing the job is yours: exit non-zero when `!report.is_ok()`. (`Display`, `rejected()` and the version/config hint arrived in 0.1.18, so 0.1.18 and later have them.)
 
-The matrix file is tab-separated text: a header line, then one row per provider and capability, in the order of the providers and capabilities you gave `generate`. The nine columns are `subject_kind subject backend version config enabled reason metadata note`; `probed_at`, `tool_version`, `environment` and `inherited_from` are optional (`generate` sets `probed_at` to the `Context`'s time where the probe left it empty; `write` adds a column only when some row has a value for it), and unknown columns are kept. `generate` returns a `Matrix`, `write` turns it into text, and `check` takes the committed text, a fresh `Matrix` and the `Context` again. A hand-written file is a header line (the nine names above, separated by tabs) and rows like these (fields separated by one tab each; `<TAB>` stands for a tab here, and an empty field is just two tabs in a row):
+The matrix file is tab-separated text: a header line, then one row per provider and capability, in the order of the providers and capabilities you gave `generate`. The nine columns are `subject_kind subject backend version config enabled reason metadata note`; `probed_at`, `tool_version`, `environment` and `inherited_from` are optional (`probed_at` is written as `YYYY-MM-DDTHH:MM:SSZ`, UTC; `generate` sets `probed_at` to the `Context`'s time where the probe left it empty; `write` adds a column only when some row has a value for it), and unknown columns are kept. `generate` returns a `Matrix`, `write` turns it into text, and `check` takes the committed text, a fresh `Matrix` and the `Context` again. A hand-written file is a header line (the nine names above, separated by tabs) and rows like these (fields separated by one tab each; `<TAB>` stands for a tab here, and an empty field is just two tabs in a row):
 
 ```text
 capability<TAB>kv.get<TAB>mem<TAB>1<TAB><TAB>yes<TAB><TAB>probe=kv::get<TAB>
