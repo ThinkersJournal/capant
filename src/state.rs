@@ -183,3 +183,19 @@ impl fmt::Display for Evidence {
         f.write_str(&parts.join(", "))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn outranks_is_a_strict_order_by_rank() {
+        assert!(Why::Stale.outranks(&Why::NoRow));
+        assert!(!Why::NoRow.outranks(&Why::Stale), "not always true");
+        assert!(
+            !Why::Stale.outranks(&Why::Stale),
+            "equal rank does not outrank"
+        );
+        assert!(!Why::NoRow.outranks(&Why::NoRow));
+    }
+}

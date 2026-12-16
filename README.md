@@ -23,7 +23,7 @@ let why = eval.check("fs").unwrap_err().to_string();
 assert!(why.contains("kv.get [unverified (no row)]"), "{why}");
 ```
 
-Paste it inside a `fn main()` or a `#[test]`. Add the crate with `cargo add capant` (or pin one with `capant = "=0.1.20"` to match this text). This block is compiled and run by `cargo test`.
+Paste it inside a `fn main()` or a `#[test]`; a `struct` or `impl` (such as the `Prober` below) goes outside it. Add the crate with `cargo add capant` (or pin an exact version with `capant = "=x.y.z"`; any 0.1.18 or later runs this text). This block is compiled and run by `cargo test`.
 
 A row only counts when it can prove itself. A `Yes` with no probe, or older than your window, is `unverified`, never a quiet pass:
 
@@ -153,7 +153,7 @@ About that example:
 - In the file an unverified row has `enabled` = `no` and a `reason` starting `UNVERIFIED:` (or reading `no probe for this capability yet`); it reads back as unverified, not as `no`.
 - Printing a `Report` (`{report}`) gives one line per problem, starting with the field's name, or `ok`. `parse_error` and `warnings` are about the committed file; `missing` lines are in the fresh run but not in the committed file, `unexpected` lines the reverse; `reordered` is the same lines in another order; `stale` is committed `yes` rows that are too old; `carried` is inherited rows, listed for review only: never a failure and not printed. `probed_at` is not compared. Failing the job is yours: exit non-zero when `!report.is_ok()`. (`Display`, `rejected()` and the version/config hint arrived in 0.1.18, so 0.1.18 and later have them.)
 
-The matrix file is tab-separated text: a header line, then one row per provider and capability, in the order of the providers and capabilities you gave `generate`. The nine columns are `subject_kind subject backend version config enabled reason metadata note`; `probed_at`, `tool_version`, `environment` and `inherited_from` are optional, and unknown columns are kept. `generate` returns a `Matrix`, `write` turns it into text, and `check` takes the committed text, a fresh `Matrix` and the `Context` again. A hand-written file is a header line (the nine names above, separated by tabs) and rows like these (fields separated by one tab each; `<TAB>` stands for a tab here, and an empty field is just two tabs in a row):
+The matrix file is tab-separated text: a header line, then one row per provider and capability, in the order of the providers and capabilities you gave `generate`. The nine columns are `subject_kind subject backend version config enabled reason metadata note`; `probed_at`, `tool_version`, `environment` and `inherited_from` are optional (`generate` sets `probed_at` to the `Context`'s time where the probe left it empty; `write` adds a column only when some row has a value for it), and unknown columns are kept. `generate` returns a `Matrix`, `write` turns it into text, and `check` takes the committed text, a fresh `Matrix` and the `Context` again. A hand-written file is a header line (the nine names above, separated by tabs) and rows like these (fields separated by one tab each; `<TAB>` stands for a tab here, and an empty field is just two tabs in a row):
 
 ```text
 capability<TAB>kv.get<TAB>mem<TAB>1<TAB><TAB>yes<TAB><TAB>probe=kv::get<TAB>
@@ -164,7 +164,7 @@ The probe that earns a `yes` goes in `metadata` as `probe=<id>`; without it the 
 
 `parse` refuses a file with no header, a missing required column, a row with the wrong number of fields, an `enabled` that is not `yes` or `no`, or a bad capability id, with a `ParseError` that names the line.
 
-In a checkout of the repository (https://github.com/ThinkersJournal/capant; the paths below are in it), `cargo run --example select` shows a whole selection from a matrix file, with the reasons for each rejection. `docs/COMPATIBILITY.md` says what an upgrade may change, and `docs/THREAT-NOTE-MATRIX.md` what a matrix file is trusted for.
+In a checkout of the repository (https://github.com/ThinkersJournal/capant; the paths below are in it, and the downloaded crate source carries `examples/` too, but `cargo add` does not unpack it), `cargo run --example select` shows a whole selection from a matrix file, with the reasons for each rejection. `docs/COMPATIBILITY.md` says what an upgrade may change, and `docs/THREAT-NOTE-MATRIX.md` what a matrix file is trusted for.
 
 `docs/CI-CHECK.md` turns this into a runnable CI check with its GitHub Actions workflow; `docs/DESIGN.md` has the file format and the reasoning.
 

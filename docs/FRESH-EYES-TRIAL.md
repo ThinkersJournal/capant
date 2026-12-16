@@ -124,3 +124,10 @@ Code gaps: none new. The reader's need for `Report` printing is C11.
 - **Result:** tasks 1, 3 and 4 passed as written. Task 2 (write a matrix file by hand) passed only after the subagent ran `write()` to see the format: the README showed no file and did not say where the probe goes (`probe=<id>` in `metadata`), so its hand file read back `unverified (no evidence)`.
 - **README text changed after it:** a literal two-row example file and the `probe=`, `config`, `metadata` and `reason` rules; the `Parsed` field names; a pin hint for the crate version; the version notes on `Display`, `rejected()` and the hint now say 0.1.18 and later. The rows are parsed by `tests/roundtrip_sweep.rs`. No second stranger has read the new text.
 - **Not changed:** the verbosity of `{:?}` on an evaluation error (the subagent used `Display`); only `Reason::Missing` is shown in the generate example.
+
+## Third trial: 0.1.22 (2026-12-16)
+
+- **Who:** a new Sonnet subagent, README only (the 0.1.22 text, copied into an empty folder). The crate was `cargo package` output of the working tree, used as a path dependency (crates.io then held 0.1.20), and the agent was told not to read it. It reports it opened nothing under the crate, the projects folder or the web; that was not independently checked. Same harness limit as the first trial.
+- **Result:** all four tasks passed: the five README blocks compile and run, a nine-row file of three invented backends round-trips with 0 warnings, selection names each rejection, and `check` returns ok, then fails with a `missing` line once a row is deleted. No compiler errors.
+- **Reported and changed in the README:** the pin `=0.1.20` was stale (now `=x.y.z`); a `struct` or `impl` goes outside `main`; when `probed_at` is written; the `examples/` are in the crate source but `cargo add` does not unpack it.
+- **Reported, not changed:** what `Provider::id()` returns (it is `&str`; the example already uses it), how a missing committed file is handled by `check`, a `Fail` outcome carrying `probe=` (the README line 122 comment covers it). The hand-written file sample was not tried. No fourth stranger has read the new text.
