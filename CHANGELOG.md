@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (number allocated at the gate)
+## 0.1.27
 
 - Docs: `docs/ADOPTION-PB-PC-NOTE.md` (cost and exact change for PersistAnt P-b and P-c, no code); AGENT-STACK-GAPS "not re-checked" items re-read; the C20 AntSpawn patch recorded as obsolete (ROADMAP C31, C32).
 
