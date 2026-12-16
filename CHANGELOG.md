@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.27
+
+- Docs: `docs/ADOPTION-PB-PC-NOTE.md` (cost and exact change for PersistAnt P-b and P-c, no code); AGENT-STACK-GAPS "not re-checked" items re-read; the C20 AntSpawn patch recorded as obsolete (ROADMAP C31, C32).
+
 ## 0.1.26
 
 - Hub card shows a self-contained example (`examples/card.rs`, a whole program with an assert); `tests/card.rs` reads the card's range and runs the file. CI: coderipper portfolio workflow repinned to `v0.52.2` (`031706d9`). ROADMAP C30.
