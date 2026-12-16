@@ -10,6 +10,15 @@ Re-read `C:\Projects\CAPABILITY-GRAPH.json` as it stood on disk on 2026-12-15 (4
 
 **Re-checked 2026-12-16 (unchanged):** the graph on disk (41 capability ids, last tracked commit still `b413bc7`) gives the same four no-provider ids, the same six `claimed`/`none`-only ids, the same sixteen `partial`/`planned` ids with no `built` provider, and the same eleven unplaced entries as listed here (computed from the file, not read by eye); 15 ids have a `built` provider. A reading of the graph, not a probe; `AGENT-STACK.md` and owner statements were not re-read.
 
+**Not-re-checked items, re-read 2026-12-16** (crates.io API and `git show` at each repo's `origin/main`; reads, nothing built or run):
+- `rig` (agent-loop's engine): agent-loop `8a26851` depends on `rig-agent` and `rig-core` `0.47.2` (this list said 0.46.0 on 2026-11-21). crates.io: newest stable 0.47.2; a pre-release `0.48.0-rc.2` (2026-12-13) is newest.
+- `goose-agent`: crates.io newest `0.1.0-alpha.15` (2026-11-30; this list said alpha.13). Still not an agent-loop dependency (its `Cargo.toml` names no goose crate); `docs/GOOSE-ASSESSMENT.md` is still on main.
+- `rmcp`: crates.io newest `3.15.0` (2026-12-15; this list said 3.8.0). Still not an agent-loop dependency (no `rmcp` in its `Cargo.toml`).
+- budget-governor: `docs/BUDGET-GOVERNOR.md` landed in agent-loop (#51, `9b82f7a`, 2026-11-22), unchanged since; its status line still reads "DRAFT for the PM gate. Note only, no code, nothing built". No provider yet.
+- EditAnt: `editant` `origin/main` `f201c0e`, `Cargo.toml` version 0.2.2; crates.io has only `0.0.0` (2026-11-19). Its README still describes Markdown only; no other format is mentioned.
+- `fuel-kv-pool`: crates.io newest `0.97.1` (2026-12-16). The Fuel rows are re-read in point 4 below (2026-12-16); the test count quoted there was not re-run.
+- Not re-read: the PM rulings (relayed, never re-read from the PM) and any project's code beyond the files named above.
+
 **Changed since 2026-11-21:**
 - `secretant` is now `built` for `secrets` (it was `none`). Row B `secrets` is closed.
 - `kv-cache` is a graph id (fuel `partial`), so row D "model-side cache" has its id; the policy half (Lightbulb) is still not a provider.
