@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (number allocated at the gate)
+## 0.1.23
 
 - Tests: 15 mutation survivors of 0.1.22 now killed (`tests/mutation_kills.rs`, unit tests in `time` and `state`). Docs: README fixes from the third fresh-eyes trial (0.1.22); kv-cache re-read at Fuel `fa883ac3f` in AGENT-STACK-GAPS; ROADMAP C26, C27.
 
