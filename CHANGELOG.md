@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.28 - 2026-12-16
 
 - Docs: README names the return types of `entries()`, `rejected()`, `satisfying()` and `explain()`, the `Reason::Other` variant, and that an all-`not set up` matrix passes `check` (fifth fresh-eyes trial, from the registry, 0.1.27: 5 of 5 pass; ROADMAP C33).
 
