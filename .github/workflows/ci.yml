@@ -111,4 +111,4 @@ jobs:
   portfolio:
     permissions:
       contents: read
-    uses: ciresnave/coderipper/.github/workflows/portfolio.yml@ccde62b97bc98d15a6973d5d475aa9d26563b86a # coderipper v0.52.0 (tag peels to this commit)
+    uses: ciresnave/coderipper/.github/workflows/portfolio.yml@031706d9787b80650f13dadbf964ebcc1e25aa5a # coderipper v0.52.2 (tag peels to this commit; its workflow installs coderipper 0.52.0)
