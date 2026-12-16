@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (number allocated at the gate)
+## 0.1.24
 
 - Hub card `easyants-card.toml` is `ready` (install, docs, an 8-line example excerpt; no status label), with `tests/card.rs`. CI: coderipper portfolio workflow repinned to 0.52.0 (`ccde62b9`). ROADMAP C28.
 
