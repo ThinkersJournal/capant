@@ -4,5 +4,5 @@ status = "ready"
 install_url = "https://crates.io/crates/capant"
 install_snippet = "cargo add capant"
 docs = "https://github.com/ThinkersJournal/capant"
-example_path = "examples/select/main.rs"
-example_lines = [40, 47]
+example_path = "examples/card.rs"
+example_lines = [2, 11]

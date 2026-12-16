@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (number allocated at the gate)
+
+- Hub card shows a self-contained example (`examples/card.rs`, a whole program with an assert); `tests/card.rs` reads the card's range and runs the file. CI: coderipper portfolio workflow repinned to `v0.52.2` (`031706d9`). ROADMAP C30.
+
 ## 0.1.25
 
 - Docs: README says what `Provider::id()` returns, the fields of an `Evaluation` entry and the `probed_at` format (fourth fresh-eyes trial, from the registry, 0.1.23: 5 of 5 pass); mutation run of 0.1.23: 0 missed of 431 (ROADMAP C29).
