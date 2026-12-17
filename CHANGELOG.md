@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.32 - 2026-12-17 (allocated by pm-assist; docs only; not breaking)
+
+- Docs only: ROADMAP C34 and the budget-governor row in docs/AGENT-STACK-GAPS.md; two older changelog lines reworded. No code change.
+
 ## 0.1.31 - 2026-12-17 (allocated by pm-assist; CI only)
 
 - CI: the `deny` job's cargo-deny action is repinned to the composite action's fixed defaults (`--all-features`, the Docker action's argument order).
