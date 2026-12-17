@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.30 - 2026-12-17
+
+- CI: the `deny` job runs cargo-deny from the checksummed release binary of CodeRipper's composite action (no Docker Hub pull).
+
 ## 0.1.29 - 2026-12-17
 
 - CI: the portfolio workflow is repinned to coderipper v0.52.4.
