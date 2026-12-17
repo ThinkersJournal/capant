@@ -135,7 +135,7 @@
 
 ## 0.1.1
 
-- docs: PATENT-SWEEP addendum for 0.1.0 (src diff since the sweep is `#[non_exhaustive]` only).
+- docs: addendum to the private records for 0.1.0 (the source diff since the last review is `#[non_exhaustive]` only).
 
 ## 0.1.0
 
@@ -163,7 +163,7 @@
 
 ## 0.0.14
 
-- `docs/PATENT-SWEEP.md`: patent sweep of the 0.0.x line (docs only).
+- docs: review of the 0.0.x line, with the records kept privately (docs only).
 
 ## 0.0.13
 
