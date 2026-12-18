@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.33 - 2026-12-18 (allocated by pm-assist; docs only, not breaking)
+
+- README: sentences from the sixth fresh-eyes trial, with the trial record in docs/FRESH-EYES-TRIAL.md.
+
 ## 0.1.32 - 2026-12-17 (allocated by pm-assist; docs only; not breaking)
 
 - Docs only: ROADMAP C34 and the budget-governor row in docs/AGENT-STACK-GAPS.md; two older changelog lines reworded. No code change.
