@@ -23,3 +23,11 @@ None, and CI fails if one appears.
 ## Support
 
 See `SECURITY.md`.
+
+## Upgrading within 0.1.x
+
+Behaviour changes a consumer can see without an API change (from `CHANGELOG.md` and `ROADMAP.md`; re-run your `check` after each):
+
+- **0.1.15:** `write` marks a row it cannot write faithfully `!unwritable` and `parse` refuses that file; a `probed_at` in the future no longer counts as fresh when `max_age_secs` is set; a probe that panics is recorded `unverified` instead of unwinding out of `generate`; `check` no longer fails on committed rows of other kinds (for example `measurement`).
+- **0.1.18:** `Report` implements `Display`; `Evaluation` has an iterator over the providers that do not qualify; a `no row` rejection names rows that exist under another version or config (the message text is longer, so do not match on it).
+- **Not covered here:** the exact wording of any message. The API and file format do not break inside 0.1.x; `CHANGELOG.md` is the full list.
