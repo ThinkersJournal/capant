@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.34 - 2026-12-18 (allocated by pm-assist; docs only, not breaking)
+
+- Docs: the budget-governor row records agent-loop's in-run cap (partial). Docs only.
+
 ## 0.1.33 - 2026-12-18 (allocated by pm-assist; docs only, not breaking)
 
 - README: sentences from the sixth fresh-eyes trial, with the trial record in docs/FRESH-EYES-TRIAL.md.
