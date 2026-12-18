@@ -14,7 +14,7 @@ Re-read `C:\Projects\CAPABILITY-GRAPH.json` as it stood on disk on 2026-12-15 (4
 - `rig` (agent-loop's engine): agent-loop `8a26851` depends on `rig-agent` and `rig-core` `0.47.2` (this list said 0.46.0 on 2026-11-21). crates.io: newest stable 0.47.2; a pre-release `0.48.0-rc.2` (2026-12-13) is newest.
 - `goose-agent`: crates.io newest `0.1.0-alpha.15` (2026-11-30; this list said alpha.13). Still not an agent-loop dependency (its `Cargo.toml` names no goose crate); `docs/GOOSE-ASSESSMENT.md` is still on main.
 - `rmcp`: crates.io newest `3.15.0` (2026-12-15; this list said 3.8.0). Still not an agent-loop dependency (no `rmcp` in its `Cargo.toml`).
-- budget-governor: `docs/BUDGET-GOVERNOR.md` landed in agent-loop (#51, `9b82f7a`, 2026-11-22), unchanged at last read; its status line then read "DRAFT for the PM gate. Note only, no code, nothing built". **Status now (PM 2026-12-17, relayed by pm-ants [TASK], not re-read at agent-loop): in-run cap approved (PM 12-17, agent-loop builds slice 1); fleet cap blocked on the Claude Code cost source (AgentLife lane, read-only measurement).** See agent-loop `docs/BUDGET-GOVERNOR.md`.
+- budget-governor: `docs/BUDGET-GOVERNOR.md` landed in agent-loop (#51, `9b82f7a`, 2026-11-22), unchanged at last read; its status line then read "DRAFT for the PM gate. Note only, no code, nothing built". **Status now: in-run cap built (agent-loop #64, `f7212c3`, 2026-12-18, read at that commit: `src/budget.rs`, `Driver::set_budget` with a `TokenCap`, `tests/budget.rs` with 15 test attributes, not run by capant; the PM's relayed 12-17 approval is its basis); fleet cap blocked on the Claude Code cost source (AgentLife lane, read-only measurement). The graph row is `partial` (CAPABILITY-GRAPH.json, evidence `src/budget.rs`).** See agent-loop `docs/BUDGET-GOVERNOR.md`.
 - EditAnt: `editant` `origin/main` `f201c0e`, `Cargo.toml` version 0.2.2; crates.io has only `0.0.0` (2026-11-19). Its README still describes Markdown only; no other format is mentioned.
 - `fuel-kv-pool`: crates.io newest `0.97.1` (2026-12-16). The Fuel rows are re-read in point 4 below (2026-12-16); the test count quoted there was not re-run.
 - Not re-read: the PM rulings (relayed, never re-read from the PM) and any project's code beyond the files named above.
@@ -25,7 +25,7 @@ Re-read `C:\Projects\CAPABILITY-GRAPH.json` as it stood on disk on 2026-12-15 (4
 - `tool-provider-vault` and `tool-provider-files` exist as ids. `tool-provider-vault` has no provider; `tool-provider-files` is editant `planned`.
 - `presents` now has a second use: lightbulb presents `run-model` from fuel. The open question in `SCOPING-PRESENTS-FIELD.md` (data and a definition missing) is narrower, not closed.
 
-**Still with no provider (3 of 41, plus the vault id):** `harness-adapter`, `budget-governor`, `eval-harness`; and `tool-provider-vault`. The PM's `gaps_noted_by_pm` also lists `observability` and `permission-policy`/`tool-host` outside Claude Code; `observability` has pm-tools `partial`, the other two are `claimed` by claude-code only.
+**Still with no provider (3 of 41, plus the vault id):** `harness-adapter`, `eval-harness`; and `tool-provider-vault` (`budget-governor` is `partial` since 2026-12-18: in-run cap only). The PM's `gaps_noted_by_pm` also lists `observability` and `permission-policy`/`tool-host` outside Claude Code; `observability` has pm-tools `partial`, the other two are `claimed` by claude-code only.
 
 **Still only `claimed` or `none`:** `agent-loop` (claude-code, overmind), `context-window`, `session-store`, `tool-host`, `permission-policy` (claude-code only), `expose-program` (surfaceant `none`).
 
@@ -39,7 +39,7 @@ Re-read `C:\Projects\CAPABILITY-GRAPH.json` as it stood on disk on 2026-12-15 (4
 | Capability | Stack layer | Note |
 |---|---|---|
 | harness-adapter | G | AGENT-STACK: "does not exist". Graph `gaps_noted_by_pm` agrees. Belongs to the agent-loop lane (designed with C). |
-| budget-governor | H | Only `tools/lane_models.py` exists (outside the graph's providers). In-run cap approved (PM 2026-12-17), agent-loop builds slice 1; fleet cap blocked on the Claude Code cost source (AgentLife lane). |
+| budget-governor | H | Only `tools/lane_models.py` exists (outside the graph's providers). In-run cap built in agent-loop (#64, `f7212c3`; graph `partial`); fleet cap blocked on the Claude Code cost source (AgentLife lane). |
 | eval-harness | candidate | Source CireSnave 2026-11-01: "we're not ready to even start that yet". What Verify scores is undefined. |
 
 ## B. Provider exists but is Claude Code only, or only `claimed`/`none`
