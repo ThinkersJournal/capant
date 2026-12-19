@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.37 - 2026-12-19 (allocated by pm-assist; docs only, not breaking)
+
+- **Docs:** ROADMAP, ADOPTION and agent-stack gaps updated.
+
 ## 0.1.36 - 2026-12-19 (allocated by pm-assist; docs only, not breaking)
 
 - **Docs:** upgrading within 0.1.x; agent-loop items re-read at 2ee48d7.
