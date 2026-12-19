@@ -22,10 +22,10 @@ Re-read `C:\Projects\CAPABILITY-GRAPH.json` as it stood on disk on 2026-12-15 (4
 **Changed since 2026-11-21:**
 - `secretant` is now `built` for `secrets` (it was `none`). Row B `secrets` is closed.
 - `kv-cache` is a graph id (fuel `partial`), so row D "model-side cache" has its id; the policy half (Lightbulb) is still not a provider.
-- `tool-provider-vault` and `tool-provider-files` exist as ids. `tool-provider-vault` has no provider; `tool-provider-files` is editant `planned`.
+- `tool-provider-vault` and `tool-provider-files` exist as ids. `tool-provider-vault` had no provider in the graph until 2026-12-19; secretant's own `origin/main` (`3c776eb`, 0.3.4) now has the face: workspace member `crates/secretant-mcp` (README: "not published"), four tools `list_names`, `ledger_read`, `verify_placement`, `deliver`, none returns a value, with tests `tests/no_value.rs`, `gate_and_perms.rs` and `status_words.rs`. capant read file names and the README only; it did not build or run it. The graph now has secretant `partial` for it (evidence `crates/secretant-mcp`; pm-ants ruled partial, not built, 2026-12-19; `run_with_secret` is held on a `SecretRun` consent kind), added by capant in portfolio-history `b17a63d`. `tool-provider-files` is editant `planned`.
 - `presents` now has a second use: lightbulb presents `run-model` from fuel. The open question in `SCOPING-PRESENTS-FIELD.md` (data and a definition missing) is narrower, not closed.
 
-**Still with no provider (3 of 41, plus the vault id):** `harness-adapter`, `eval-harness`; and `tool-provider-vault` (`budget-governor` is `partial` since 2026-12-18: in-run cap only). The PM's `gaps_noted_by_pm` also lists `observability` and `permission-policy`/`tool-host` outside Claude Code; `observability` has pm-tools `partial`, the other two are `claimed` by claude-code only.
+**Still with no provider (3 of 41, plus the vault id):** `harness-adapter`, `eval-harness`; and the vault id (now `partial`, see below; `budget-governor` is `partial` since 2026-12-18: in-run cap only). The PM's `gaps_noted_by_pm` also lists `observability` and `permission-policy`/`tool-host` outside Claude Code; `observability` has pm-tools `partial`, the other two are `claimed` by claude-code only.
 
 **Still only `claimed` or `none`:** `agent-loop` (claude-code, overmind), `context-window`, `session-store`, `tool-host`, `permission-policy` (claude-code only), `expose-program` (surfaceant `none`).
 

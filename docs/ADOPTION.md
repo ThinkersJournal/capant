@@ -4,6 +4,18 @@ Docs only. Which of each consumer's own capability code CapAnt could still repla
 
 **Refs read** (`git show origin/main:<path>` after `git fetch`, 2026-10-31): PersistAnt `c4ed00e`, AntSpawn `ecb6f76`, ConfigurAnt `4220fa1`. CapAnt `7639c53` (0.1.1; crates.io latest is 0.1.0). Not read: PersistAnt's `registry`/`Handle` bodies and its CI jobs; ConfigurAnt's `edit.rs`.
 
+## Refresh, 2026-12-19 (re-measure)
+
+Same method (`git fetch`, then `git show` and `git grep` on `origin/main`, no working tree). Refs: PersistAnt `b400a40` (0.30.27), AntSpawn `ffa3a6f` (0.3.9), ConfigurAnt `3b7956b` (0.14.15). CapAnt 0.1.36 on main; crates.io latest 0.1.32 (read 2026-12-19). Where the 2026-12-15 section differs from this one, this one wins. Not read: PersistAnt's `registry` bodies and CI jobs, ConfigurAnt's `edit.rs`, whether `capant_view.rs` still compares every row.
+
+| Consumer | Now | Change since 2026-12-15 |
+|---|---|---|
+| PersistAnt | `capant = "0.1.27"` (`Cargo.toml:196`, `persistant-core/Cargo.toml:14`). `Matrix::lookup` still answered by `capant::resolve` (`matrix.rs:136`); `capant::` appears in `adapter.rs`, `matrix.rs`, `provider.rs`. | Still P-a only. Dependency moved 0.1.15 to 0.1.27. `.lookup(` or `Lookup::` is on 118 lines in 15 files (was 111 in 15). Own `Config`, `CapabilityId`, `Reason`, `Row`, `Matrix`, `Lookup` remain. |
+| AntSpawn | `capant = "0.1.20"` (`Cargo.toml:35`), uses in `src/capability.rs`, `launcher.rs`, `matrix.rs` and `examples/matrix.rs` (`generate`, `write`, `parse`). | Unchanged: still 0.1.20, 12 patch releases behind current main; its own currency matter, not a gap. |
+| ConfigurAnt | No `capant` in a `Cargo.toml`; `Cargo.lock` resolves `capant 0.1.32` through `persistant`. `Needs` is a struct with `required` and `order`, both `Vec<String>` (`module.rs:29-34`). Its CHANGELOG 0.14.0 and 0.14.1 name newest capant (0.1.27). | Unchanged in kind: selection reaches `capant::evaluate` through PersistAnt; no direct use. |
+
+Recommendation unchanged: stop at P-a. No CapAnt gap sits behind P-b or P-c, and the footprint grew by 7 lines. Counts are lines, not calls (comments included).
+
 ## Refresh, 2026-12-15 (re-measure)
 
 Same method as the section below: `git fetch`, then `git show` and `git grep` on `origin/main`, no working tree. Refs: PersistAnt `d21f775` (0.29.6), AntSpawn `88c41c4` (0.3.0), ConfigurAnt `ba37abc` (0.12.0). CapAnt `5a1d673` (0.1.21; crates.io latest 0.1.20, from `cargo search`). Where the 2026-12-06 section differs from this one, this one wins. Not read: PersistAnt's `registry` bodies and CI jobs, ConfigurAnt's `edit.rs`, whether `capant_view.rs` still compares every row (its line count only).
