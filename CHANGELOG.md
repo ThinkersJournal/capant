@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.36 - 2026-12-19 (allocated by pm-assist; docs only, not breaking)
+
+- **Docs:** upgrading within 0.1.x; agent-loop items re-read at 2ee48d7.
+
 ## 0.1.35 - 2026-12-18 (allocated by pm-assist; docs only, not breaking)
 
 - Docs: the sixth fresh-eyes trial run record (tasks 2 to 5). Docs only.
