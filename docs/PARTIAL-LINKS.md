@@ -51,4 +51,12 @@ Read with `git grep` at each project's fetched `origin/main`, ROADMAP or README 
 | overmind | routing: model cards, results ledger, quota view, spend book | `ROADMAP.md:86` (A5; paid providers need CireSnave's explicit approval, `ROADMAP.md:128` D5) | `42e3d96` |
 | webhostant | real-account run of the Cloudflare adapter | `README.md:4` ("tests against a real account have not run on the current code"), `README.md:63` | `3520251` |
 
-Not placed: agent-loop sub-agents (a grep of its `origin/main` at `bbd369a` for sub-agent and delegate found no roadmap row to point at; the gap is the graph row's own text), agentlife (no line found for "Claude Code only" in its ROADMAP by the same grep), and the rest of the table: their rows name no roadmap line, so a lane takes them from the graph row. The three pm-tools rows are in `C:/Projects/tools`, which is not a git tree.
+Placed after a second read (2026-12-20 19:56Z):
+
+| Project | Piece | Result | Ref |
+|---|---|---|---|
+| agent-loop | sub-agents | no row: `git grep -i -E 'sub.?agent|multi.agent|spawn'` over `ROADMAP.md`, `README.md` and `docs` finds only workspace rows W3 to W9 (`ROADMAP.md:29` to `:35`, AntSpawn sandbox client), none about sub-agents. The gap has no roadmap row to take; it needs one from the agent-loop lane | `bbd369a` |
+| agentlife | any agent, not Claude Code only | no row: the same grep over `ROADMAP.md` and `README.md` finds O-rows for lane-restart upkeep (`ROADMAP.md:28`, `:41`, `:46`, `:47`) and a retired claude-peers note (`README.md:3`), none about other agents | `2ad94aa` |
+| pm-tools | merge-gate, work-dispatch, observability | tests: `tools/tests` holds only `test_capability_graph.py` and `test_gh_webhook_receiver.py` (the control: `ls` lists both); none for `gm.sh`, `announce-receipt.sh`, `lane-queue.py` or `lane-pulse.sh`, which all exist in `tools/` | not git |
+
+Still not placed: the rest of the table, whose rows name no roadmap line; a lane takes them from the graph row.
