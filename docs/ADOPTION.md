@@ -4,6 +4,18 @@ Docs only. Which of each consumer's own capability code CapAnt could still repla
 
 **Refs read** (`git show origin/main:<path>` after `git fetch`, 2026-10-31): PersistAnt `c4ed00e`, AntSpawn `ecb6f76`, ConfigurAnt `4220fa1`. CapAnt `7639c53` (0.1.1; crates.io latest is 0.1.0). Not read: PersistAnt's `registry`/`Handle` bodies and its CI jobs; ConfigurAnt's `edit.rs`.
 
+## Refresh, 2026-12-20 (re-measure)
+
+Same method (`git fetch`, then `git show` and `git grep` on `origin/main`, no working tree). Refs: PersistAnt `fe043b0` (0.30.28), AntSpawn `4c0c0ff` (0.3.10), ConfigurAnt `00f03f4` (0.15.1). crates.io capant latest 0.1.38 (read 2026-12-20). Nothing built or run for this section.
+
+| Consumer | Now | Change since 2026-12-19 |
+|---|---|---|
+| PersistAnt | `capant = "0.1.27"` (`Cargo.toml:196`); `Matrix::lookup` still answered by `capant::resolve` (`crates/persistant-core/src/matrix.rs:136`). `capant::` lines: `adapter.rs` 34, `matrix.rs` 14, `provider.rs` 28, `tests/capant_view.rs` 17 (lines, comments included). | Still P-a only; one patch release (0.30.27 to 0.30.28), dependency unchanged. |
+| AntSpawn | `capant = "0.1.32"` (`Cargo.toml:35`); `capant::generate`, `write` and `parse` in `examples/matrix.rs` and `src/matrix.rs`. | The dependency moved 0.1.20 to 0.1.32 (the 2026-12-19 row said 0.1.20). Same calls. |
+| ConfigurAnt | No `capant` in a `Cargo.toml`; its CHANGELOG still names capant 0.1.27 (0.14.1) and 0.1.23 (0.14.0). | Same ref as before in kind; the lock file read of 0.1.32 is from the 2026-12-19 section, not re-read here. |
+
+Recommendation unchanged: stop at P-a. Nothing newer than 0.1.32 is taken by any consumer, so the 0.1.33 to 0.1.38 docs-only releases changed no consumer.
+
 ## Refresh, 2026-12-19 (re-measure)
 
 Same method (`git fetch`, then `git show` and `git grep` on `origin/main`, no working tree). Refs: PersistAnt `b400a40` (0.30.27), AntSpawn `ffa3a6f` (0.3.9), ConfigurAnt `3b7956b` (0.14.15). CapAnt 0.1.36 on main; crates.io latest 0.1.32 (read 2026-12-19). Where the 2026-12-15 section differs from this one, this one wins. Not read: PersistAnt's `registry` bodies and CI jobs, ConfigurAnt's `edit.rs`, whether `capant_view.rs` still compares every row.
