@@ -55,8 +55,8 @@ Placed after a second read (2026-12-20 19:56Z):
 
 | Project | Piece | Result | Ref |
 |---|---|---|---|
-| agent-loop | sub-agents | no row: `git grep -i -E 'sub.?agent|multi.agent|spawn'` over `ROADMAP.md`, `README.md` and `docs` finds only workspace rows W3 to W9 (`ROADMAP.md:29` to `:35`, AntSpawn sandbox client), none about sub-agents. The gap has no roadmap row to take; it needs one from the agent-loop lane | `bbd369a` |
-| agentlife | any agent, not Claude Code only | no row: the same grep over `ROADMAP.md` and `README.md` finds O-rows for lane-restart upkeep (`ROADMAP.md:28`, `:41`, `:46`, `:47`) and a retired claude-peers note (`README.md:3`), none about other agents | `2ad94aa` |
+| agent-loop | sub-agents | no row (pm-ants sent the agent-loop lane the row task 2026-12-20): `git grep -i -E 'sub.?agent|multi.agent|spawn'` over `ROADMAP.md`, `README.md` and `docs` finds only workspace rows W3 to W9 (`ROADMAP.md:29` to `:35`, AntSpawn sandbox client), none about sub-agents. The gap has no roadmap row to take; it needs one from the agent-loop lane | `bbd369a` |
+| agentlife | any agent, not Claude Code only | no row, lane not running (PM ruled no wakes, relayed by pm-ants 2026-12-20); graph row `agentlife` `agent-lifecycle` at `crates/lane-restart/src/launch.rs` says "Claude-only, not any agent": the same grep over `ROADMAP.md` and `README.md` finds O-rows for lane-restart upkeep (`ROADMAP.md:28`, `:41`, `:46`, `:47`) and a retired claude-peers note (`README.md:3`), none about other agents | `2ad94aa` |
 | pm-tools | merge-gate, work-dispatch, observability | tests: `tools/tests` holds only `test_capability_graph.py` and `test_gh_webhook_receiver.py` (the control: `ls` lists both); none for `gm.sh`, `announce-receipt.sh`, `lane-queue.py` or `lane-pulse.sh`, which all exist in `tools/` | not git |
 
 Still not placed: the rest of the table, whose rows name no roadmap line; a lane takes them from the graph row.

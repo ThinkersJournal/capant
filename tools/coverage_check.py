@@ -7,7 +7,8 @@ repo's checkout. Existence only: it does not test that the row's words about the
 
   python tools/coverage_check.py --graph CAPABILITY-GRAPH.json --repos portfolio-repos.json --root C:/Projects
 
-Exit 0: every checked link passes. Exit 1: some link is dead or unchecked (printed as FLAG).
+Exit 0: every checked link passes. Exit 1: some link is dead or unchecked (printed as FLAG). Exit 1 too when no link
+was checked at all (a graph with no built or partial link).
 A path that is not inside a repo (an absolute path) is tested on disk. Also prints the capability ids that have no
 built or partial link, which is information, not a failure.
 """
@@ -59,7 +60,7 @@ def check(graph, repos, root):
             else:
                 results.append((cap, p["id"], state, path, "ok", "at " + " ".join(r[:10] for r in refs)))
     have = {r[0] for r in results}
-    uncovered = [c["id"] for c in graph["capabilities"] if c["id"] not in have]
+    uncovered = [c for c in dict.fromkeys(c["id"] for c in graph["capabilities"]) if c not in have]
     return results, uncovered
 
 
@@ -78,6 +79,9 @@ def main(argv=None):
         print(f"{verdict:<4} {cap} / {proj} ({state}) {path}: {detail}")
     flags = sum(1 for r in results if r[4] == "FLAG")
     print(f"links {len(results)}, flagged {flags}; capabilities without a built or partial link: {', '.join(uncovered) or 'none'}")
+    if not results:
+        print("FLAG no built or partial link was checked: an empty population is not a pass")
+        return 1
     return 1 if flags else 0
 
 
