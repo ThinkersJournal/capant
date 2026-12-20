@@ -2,20 +2,20 @@
 
 ## How to read the graph (for a cold reader)
 
-`C:\Projects\CAPABILITY-GRAPH.json` is one JSON file kept in the bare repo `C:\Projects\.portfolio-history.git` (read it with `git --git-dir=C:/Projects/.portfolio-history.git show HEAD:CAPABILITY-GRAPH.json` or just open the file). It says which project provides which capability. Its top keys, read 2026-12-20:
+`C:\Projects\CAPABILITY-GRAPH.json` is one JSON file kept in the bare repo `C:\Projects\.portfolio-history.git` (read it with `git --git-dir=C:/Projects/.portfolio-history.git show HEAD:CAPABILITY-GRAPH.json` or open the file in the work tree, which is the copy to read; the bare repo keeps its history). It says which project provides which capability. Its top keys, read 2026-12-20:
 
 - `capabilities`: 41 entries, each `{id, name, needs}`. `needs` names other capability ids.
 - `projects`: 35 entries, each with `id`, `name`, `kind` and `provides`. A `provides` link is a list: `[capability id, state, path, text]`. `path` is a file or folder the row cites; `text` is the reader's note, with the commit it was read at and what was and was not checked. The `claude-code` entry also has `presents`.
-- `status_values`: the five states `claimed`, `built`, `partial`, `planned`, `none`. `claimed` is a PM claim with no evidence; `built` and `partial` need a path on that project's `origin/main` (the three pm-tools rows are the exception: `C:/Projects/tools` is not a git tree, so they cite an absolute path on disk and have no ref); `planned` means a design only; `none` means a placeholder. A row's text says whether anything was built or run: for most rows it says "not built or run by CapAnt", so `built` means "a file exists and the project says so", not "CapAnt ran it".
+- `status_values`: the five states `claimed`, `built`, `partial`, `planned`, `none`. `claimed` is a PM claim with no evidence; `partial` means a cited file exists and the row's text names what is still missing (that missing part is this page's table); `built` and `partial` need a path on that project's `origin/main` (the three pm-tools rows are the exception: `C:/Projects/tools` is not a git tree, so they cite an absolute path on disk and have no ref); `planned` means a design only; `none` means a placeholder. A row's text says whether anything was built or run: for most rows it says "not built or run by CapAnt", so `built` means "a file exists and the project says so", not "CapAnt ran it".
 - `unplaced` and `gaps_noted_by_pm`: items with no project yet, and the PM's list of gaps.
 
 Three checks, all read-only. `capability_graph.py` is in `C:\Projects\tools`; `coverage_check.py` is in this repo's `tools/` (run it from the repo root):
 
-- `python tools/capability_graph.py` checks the file's shape; `--gaps` lists capabilities with no confirmed provider, meaning no project holds a built or partial link for it (8 on 2026-12-20: context-window, session-store, token-tools, tool-host, harness-adapter, expose-program, eval-harness, wait-supervision; the output adds "claimed by claude-code" where only Claude Code claims it, and "nobody claims it" otherwise); `--evidence` reads each cited path.
+- `python C:/Projects/tools/capability_graph.py` checks the file's shape; `--gaps` lists capabilities with no confirmed provider, meaning no project holds a built or partial link for it (8 on 2026-12-20: context-window, session-store, token-tools, tool-host, harness-adapter, expose-program, eval-harness, wait-supervision; the output adds "claimed by claude-code" where only Claude Code claims it, and "nobody claims it" otherwise); `--evidence` reads each cited path.
 - `python tools/coverage_check.py --graph C:/Projects/CAPABILITY-GRAPH.json --repos C:/Projects/tools/portfolio-repos.json --root C:/Projects` (this repo's `tools/`) tests that each built or partial row's path exists at every commit its text names and at `origin/main`. It tests existence only, not that the row's words are true.
 - The words check is by hand: open the cited ref and read whether the row's sentences hold (this repo's `ROADMAP.md` rows C51 to C56: of 24 rows checked by hand, 5 needed correction).
 
-To read a row: find the project, find the link, then read `text` for its ref and its limit before trusting the state. A row is only as current as the ref it names.
+To read a row: find the project, find the link, then read `text` for its ref and its limit before trusting the state. A row is only as current as the ref it names: its sentences were true of the files at that commit, and later commits can make them false (a "no HTTP server" sentence was true only of the old ref, ROADMAP C51 to C56), so open that ref, or `origin/main`, and read whether each sentence still holds.
 
 
 Read 2026-12-20 from `C:\Projects\CAPABILITY-GRAPH.json` (portfolio-history `f93483a` and later, 41 capabilities, 35 built or partial links), then split by state. Each row below is one `partial` link; the "missing" column is the graph row's own text, shortened, and the ref is the one the row names. Nothing here was built or run by CapAnt, and no project's tree was read again for this page; it is a view of the graph, so it is only as current as each row's ref. Re-run the words check (ROADMAP C51 to C56) before relying on a row.
@@ -55,7 +55,7 @@ Grouping the rows above by the owner named in the row. A piece with no named own
 - **Unverified or unrun, not a missing feature:** webhostant, alarmant, sageant (read from file names and README only).
 - **Narrower by design:** auditant (the audit half, not allow or deny), editant (Markdown notes only).
 - **Narrower than the capability's name:** synapse tool-providers (messaging), agentlife agent-lifecycle (Claude only), lightbulb rank-signals (eviction only), pm-tools observability (no cost view).
-- **No roadmap row anywhere:** agent-loop sub-agents (the agent-loop lane was sent the row task) and agentlife any-agent (lane not running).
+- **No roadmap row anywhere:** agent-loop sub-agents (owner: the agent-loop lane, sent the row task) and agentlife any-agent (owner: none while the lane is not running).
 - **None named, tests absent:** the three pm-tools rows (no tests in tools/tests for any of them).
 
 The counts above are of rows read from the graph at the time, by hand; they are a grouping, not a measurement of the projects.
