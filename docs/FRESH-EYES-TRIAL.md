@@ -167,3 +167,15 @@ Code gaps: none new. The reader's need for `Report` printing is C11.
 - **Task 4 (a probe that panics):** compiled first time and ran. `generate` carried on: the panicking row was written `no` with reason `UNVERIFIED: probe panicked`, the other row kept its probe evidence, and `check` returned ok. The panic message still prints to stderr (not captured by capant).
 - **Task 5 (stale rows):** compiled first time and ran. The row older than the policy age came back `unverified (stale)`, `report.stale` listed `kv.put on mem`, and the fresh row stayed `yes`. Its timestamp constant was guessed by the subagent; it did not matter to the result.
 - **Not claimed:** the run shows the README is enough to write working code for tasks 2 to 5, not that the output is what a user wanted; the subagent's no-source-reading is its own report. Trial 6 is now complete.
+
+## Seventh trial: 0.1.38 from the registry (2026-12-19 to 2026-12-20), all five tasks pass
+
+- **Who and setup:** a new Sonnet subagent, README only (the text at tag `v0.1.38`, commit `8d4e11e6`, 13244 bytes, in an empty folder), crate added by a real `cargo add capant` (resolved 0.1.38; crates.io published it 2026-12-20T01:05Z; docs.rs `doc_status` true). Same five tasks as the fifth trial. It reports it read only `README.md` (not independently checked).
+- **Build-slot waits:** build 1 (`cargo run --bin t1`) waited 4888 s for a slot, then compiled in 4.19 s; build 2 (`cargo build --bins`, for t2 to t5) waited 3243 s, then 1.96 s. The queue, not CapAnt, was the cost.
+- **Compile errors: none.** Both builds compiled first time. All five tasks passed (agent's report; t1 output `b1 ok` to `b5 ok` read by the lane from the build log; t2 to t5 are the agent's report, not re-run by the lane).
+  1. README blocks: all five compiled and ran as written; every assert held.
+  2. Matrix of alpha/beta/gamma with a config row: file written, 0 parse warnings, `Need [db.read, db.write]` satisfied by beta only; rejections `db.write [no (wrong)]` (alpha) and `db.read [no (not built in)]`, `db.write [unverified (no evidence)]` (gamma).
+  3. `generate()` with an unprobeable provider: its rows are `enabled=no`, reason `UNVERIFIED: not set up`; probeable rows yes; `check(committed, fresh)` is ok.
+  4. Panicking probe: row `no UNVERIFIED: probe panicked`, other capabilities still probed; check says `kv.boom [unverified (probe panicked)]`. The panic message still prints to stderr, which the README does not mention.
+  5. Stale rows (`max_age` 3600, 7200 s gap): `ok=false`, `report.stale=["kv.get on mem"]`, resolve state `unverified (stale)`.
+- **README gaps it named (minor, none blocking):** the `explain()` line format is unspecified (it guessed); that `Row::config` takes a `Config` is only implied; `generate` adds a `probed_at` column when rows are probed; no minimum Rust version is stated (edition 2024 default worked). Follow-ups for the README, not done here.

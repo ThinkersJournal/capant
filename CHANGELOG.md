@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.39 - 2026-12-20 (allocated by pm-assist; docs only, not breaking)
+
+- Docs: README names the explain line shape, the probe-failure line and the minimum Rust version; graph rows re-read.
+
 ## 0.1.38 - 2026-12-20 (allocated by pm-assist; docs only, not breaking)
 
 - **Docs:** ROADMAP and the agent-stack gaps record updated.
