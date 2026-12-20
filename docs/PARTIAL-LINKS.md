@@ -39,3 +39,16 @@ Grouping the rows above by the owner named in the row. A piece with no named own
 - **None named, tests absent:** the three pm-tools rows (no tests in tools/tests for any of them).
 
 The counts above are of rows read from the graph at the time, by hand; they are a grouping, not a measurement of the projects.
+
+## Where a lane can take it (file and line, read 2026-12-20)
+
+Read with `git grep` at each project's fetched `origin/main`, ROADMAP or README text only; nothing built or run.
+
+| Project | Piece | Where | Ref |
+|---|---|---|---|
+| fuel | scheduler observability and priority admission | `ROADMAP.md:323` (row 33, "NONE STARTED") | `6eae1a397` |
+| fuel | KV export and restore for lightbulb's checkpoints | `ROADMAP.md:449` (row 132, "NOT STARTED", asked by lightbulb#275) | `6eae1a397` |
+| overmind | routing: model cards, results ledger, quota view, spend book | `ROADMAP.md:86` (A5; paid providers need CireSnave's explicit approval, `ROADMAP.md:128` D5) | `42e3d96` |
+| webhostant | real-account run of the Cloudflare adapter | `README.md:4` ("tests against a real account have not run on the current code"), `README.md:63` | `3520251` |
+
+Not placed: agent-loop sub-agents (a grep of its `origin/main` at `bbd369a` for sub-agent and delegate found no roadmap row to point at; the gap is the graph row's own text), agentlife (no line found for "Claude Code only" in its ROADMAP by the same grep), and the rest of the table: their rows name no roadmap line, so a lane takes them from the graph row. The three pm-tools rows are in `C:/Projects/tools`, which is not a git tree.
