@@ -77,7 +77,7 @@ let why = eval.check("mem").unwrap_err().to_string();
 assert!(why.contains("kv.atomic_replace [unverified (no evidence)]"), "{why}");
 ```
 
-Reading the file back is `parse`. `entries()` is a slice of every provider, qualifying ones first; `rejected()` and `satisfying()` are iterators over the same `Entry` values (so `.count()`, not `.len()`). Each `Entry` has `provider` (the id, a `String`), `satisfies` (a `bool`) and `outcomes`, and `explain()` gives one line per outcome as a `Vec<String>`. A `Reason` is `Missing`, `Wrong` or `Other(String)` for any other text. A `no row` rejection also says when that capability is recorded for the same backend under another version or config:
+Reading the file back is `parse`. `entries()` is a slice of every provider, qualifying ones first; `rejected()` and `satisfying()` are iterators over the same `Entry` values (so `.count()`, not `.len()`). Each `Entry` has `provider` (the id, a `String`), `satisfies` (a `bool`) and `outcomes`, and `explain()` gives one line per outcome as a `Vec<String>`. A line is `id: state`, then ` [inherited]` for an inherited row, then the evidence in parentheses if there is any, then a bracketed hint when the capability is recorded under another version or config, for example `kv.ttl: yes (probe kv::kv.ttl, at 1700000000)`. A `Reason` is `Missing`, `Wrong` or `Other(String)` for any other text. A `no row` rejection also says when that capability is recorded for the same backend under another version or config:
 
 ```rust
 use capant::*;
@@ -149,9 +149,10 @@ assert!(!report.is_ok() && !report.stale.is_empty());
 About that example:
 
 - `now` is a `Timestamp`, which is `i64` seconds since the epoch. The fixed numbers stand in for the current time: take it from `std::time::SystemTime` and convert it to `i64`.
+- The minimum Rust version is the `rust-version` in `Cargo.toml` (1.88; the crate is edition 2024).
 - A `Config` is a map of text keys to text values: `Config::new().with("mode", "fast")`. Put one on a `Surface` (the third argument of `Surface::new`) or on a row with `Row::capability(..).config(c)`. A backend's version is the second argument of `Surface::new` and the third of `Row::capability`.
 - To turn the `probed_at` text of a row into a `Timestamp` use `capant::time::parse("2026-01-02T03:04:05Z")` (`None` for any other form); `capant::time::format` goes the other way.
-- A probe that panics is recorded as `unverified (probe panicked)` and `generate` carries on. `report.stale` is a `Vec<String>`, one line per stale row.
+- A probe that panics is recorded as `unverified (probe panicked)` and `generate` carries on. The panic's own message still goes to standard error, as for any panic. `report.stale` is a `Vec<String>`, one line per stale row.
 - Small signatures: `Matrix::new()` and `matrix.push(row)` (takes `&mut self`, returns nothing); `Config` is `Clone`, and `Config::with` takes the config and returns it; `check(committed_text: &str, fresh: &Matrix, &ctx)` returns a `Report`; the `warnings` of `parse` are `Warning` values with no `Display`, so print them with `{:?}`, and a duplicate is two rows with the same kind, subject, backend, version and config.
 - `can_probe` returning `false` means this machine cannot reach that provider. `generate` then keeps its rows from the committed matrix if there is exactly one per capability and every `yes` names its probe (a kept `yes` is marked inherited, and is not verified by this run). Otherwise its rows are `unverified (not set up)`.
 - In the file an unverified row has `enabled` = `no` and a `reason` starting `UNVERIFIED:` (or reading `no probe for this capability yet`); it reads back as unverified, not as `no`.
