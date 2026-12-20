@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.38 - 2026-12-20 (allocated by pm-assist; docs only, not breaking)
+
+- **Docs:** ROADMAP and the agent-stack gaps record updated.
+
 ## 0.1.37 - 2026-12-19 (allocated by pm-assist; docs only, not breaking)
 
 - **Docs:** ROADMAP, ADOPTION and agent-stack gaps updated.
