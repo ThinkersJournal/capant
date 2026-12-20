@@ -1,0 +1,41 @@
+# Partial links in the capability graph: what is missing, per row
+
+Read 2026-12-20 from `C:\Projects\CAPABILITY-GRAPH.json` (portfolio-history `f93483a` and later, 41 capabilities, 35 built or partial links), then split by state. Each row below is one `partial` link; the "missing" column is the graph row's own text, shortened, and the ref is the one the row names. Nothing here was built or run by CapAnt, and no project's tree was read again for this page; it is a view of the graph, so it is only as current as each row's ref. Re-run the words check (ROADMAP C51 to C56) before relying on a row.
+
+Population: 20 partial links over 16 projects (35 built or partial links in all; the other 15 are `built`).
+
+| Project | Capability | File named | What is missing, by the row's own text |
+|---|---|---|---|
+| fuel | run-model | `fuel-inference/src/scheduler.rs` | scheduler observability and priority admission for a serving host (Fuel ROADMAP row 33, none started); prefix-cache counters are done (row 32, 0.20.64) |
+| fuel | kv-cache | `fuel-kv-pool/src/lib.rs` | export and restore of a session's KV state (row 132, lightbulb#275), not started |
+| lightbulb | rank-signals | `src/cache/eviction_policy.rs` | veto, force, tie-break and a decision record; the weighted voter is for KV eviction only |
+| sortant | rank-signals | `src/fuse.rs` | no separate decision-record type seen in the README (src not searched) |
+| sageant | knowledge-store | `src/store.rs` | read from file names and README only (pm-ants ruling: partial, not built) |
+| overmind | route-models | `src/overmind/providers.py` | a gateway service (it is a Python client); Overmind ROADMAP A5: model cards, a ledger the router reads, a spend book |
+| mlmf | model-files | `crates/mlmf-safetensors/src/encode.rs` | conversion between formats (an ml-convertant row, not read) |
+| synapse | tool-providers | `crates/synapse-mcp-server/src/lib.rs` | messaging only: no vault or files tool provider |
+| agentlife | agent-lifecycle | `crates/lane-restart/src/launch.rs` | Claude Code only, not any agent |
+| secretant | tool-provider-vault | `crates/secretant-mcp` | unpublished; four value-free tools; no `run_with_secret` (held on a `SecretRun` consent kind) |
+| webhostant | host-serve | `src/host.rs` | the Cloudflare adapter is unverified against a real account |
+| webservant | host-serve | `src/lib.rs` | local serving only: no deploy to a remote host (that is webhostant) |
+| auditant | permission-policy | `src/chain.rs` | the audit half only, not allow or deny |
+| alarmant | alert-human | `src/raise.rs` | `README` says "pre-release, not yet run live end to end" (e6bb106) |
+| pm-tools | merge-gate | `C:/Projects/tools/gm.sh` | no tests for gm.sh or announce-receipt.sh in tools/tests; tools is not a git tree, so no ref |
+| pm-tools | work-dispatch | `C:/Projects/tools/lane-queue.py` | it reports; assigning work is the PM by hand; no test |
+| pm-tools | observability | `C:/Projects/tools/lane-pulse.sh` | liveness and silence only: no cost view; no test |
+| editant | tool-provider-files | `crates/editant-server` | Markdown notes only; unpublished |
+| agent-loop | budget-governor | `src/budget.rs` | the fleet cap, blocked on the Claude Code cost source (AgentLife lane) |
+| agent-loop | agent-loop | `src/driver.rs` | sub-agents (no hits in src for sub-agent or subagent) |
+
+## Who holds each missing piece
+
+Grouping the rows above by the owner named in the row. A piece with no named owner stays under "none named".
+
+- **The project's own roadmap names it:** fuel run-model (row 33), fuel kv-cache (row 132), overmind route-models (A5), agent-loop agent-loop (sub-agents).
+- **Another lane or project holds it:** mlmf model-files (ml-convertant), agent-loop budget-governor (AgentLife, the Claude Code cost source), webservant host-serve (webhostant).
+- **Blocked on a decision or consent kind:** secretant tool-provider-vault (`SecretRun`).
+- **Unverified or unrun, not a missing feature:** webhostant, alarmant, sageant, auditant (the audit half is the whole claim), editant (Markdown only by design).
+- **Narrower than the capability's name:** synapse tool-providers (messaging), agentlife agent-lifecycle (Claude only), lightbulb rank-signals (eviction only), pm-tools observability (no cost view).
+- **None named, tests absent:** the three pm-tools rows (no tests in tools/tests for any of them).
+
+The counts above are of rows read from the graph at the time, by hand; they are a grouping, not a measurement of the projects.
