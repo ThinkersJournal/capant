@@ -50,7 +50,7 @@ let fresh = Row::capability(id("kv.get"), "fs", "1", State::Yes).evidence(probe(
 assert_eq!(state(fresh, 2_000), "yes");
 ```
 
-`resolve` returns a `Resolved` whose public fields are `state`, `inherited`, `evidence` and `elsewhere` (the struct is `#[non_exhaustive]`, so more may be added); a `Row` has public fields too (`backend`, `version`, `config`, `state`, `evidence`, `note`, `metadata`), so a row can be read directly. A probe that panics leaves a `no` row with the reason `UNVERIFIED: probe panicked` (its panic message still prints to stderr); in a trial, `check` of that file against a fresh run that panicked the same way returned ok, since both sides were unverified.
+`resolve` returns a `Resolved` whose public fields are `state`, `inherited`, `evidence` and `elsewhere` (the struct is `#[non_exhaustive]`, so more may be added); a `Row` has public fields too (`subject_kind`, `subject` (the capability, a `CapabilityId`), `backend`, `version`, `config`, `state`, `evidence` (an `Evidence`), `note` (a `String`), `metadata` and `extra`), and `Evidence` has `probe`, `tool_version`, `environment`, `probed_at` (an `Option<i64>` of seconds) and `inherited_from`, so a row can be read directly. `Row`, `Evidence`, `Resolved` and `Report` all implement `Debug`, and `Report::is_ok()` is public. A probe that panics leaves a `no` row with the reason `UNVERIFIED: probe panicked` (its panic message still prints to stderr); in a trial, `check` of that file against a fresh run that panicked the same way returned ok, since both sides were unverified.
 
 To read rows back, `Matrix::rows()` returns `&[Row]`, and each `Row` field is public:
 
@@ -62,6 +62,8 @@ let matrix = Matrix::from_rows(vec![Row::capability(id, "mem", "1", State::Yes)]
 assert_eq!(matrix.rows().len(), 1);
 assert_eq!(matrix.rows()[0].backend, "mem");
 assert_eq!(matrix.rows()[0].state, State::Yes);
+assert_eq!(matrix.rows()[0].subject.to_string(), "kv.get");
+assert_eq!(matrix.rows()[0].evidence.probed_at, None);
 ```
 
 In a written file a column such as `probed_at` is present when any row has a value for it, and a row without one has an empty cell there.
@@ -104,7 +106,7 @@ let why = eval.check("mem").unwrap_err().to_string();
 assert!(why.contains("kv.atomic_replace [unverified (no evidence)]"), "{why}");
 ```
 
-Reading the file back is `parse`. `entries()` is a slice of every provider, qualifying ones first; `rejected()` and `satisfying()` are iterators over the same `Entry` values (so `.count()`, not `.len()`). Each `Entry` has `provider` (the id, a `String`), `satisfies` (a `bool`) and `outcomes`, and `explain()` gives one line per outcome as a `Vec<String>`. A line is `id: state`, then ` [inherited]` for an inherited row, then the evidence in parentheses if there is any, then a bracketed hint when the capability is recorded under another version or config, for example `kv.ttl: yes (probe kv::kv.ttl, at 1700000000)`. A `Reason` is `Missing`, `Wrong` or `Other(String)` for any other text. A `no row` rejection also says when that capability is recorded for the same backend under another version or config:
+Reading the file back is `parse`. `entries()` is a slice of every provider, qualifying ones first; `rejected()` and `satisfying()` are iterators over the same `Entry` values (so `.count()`, not `.len()`). Each `Entry` has `provider` (the id, a `String`), `satisfies` (a `bool`) and `outcomes`, and `explain()` gives one line per outcome as a `Vec<String>`. A line is `id: state`, then ` [inherited]` for an inherited row, then the evidence in parentheses if there is any, then a bracketed hint when the capability is recorded under another version or config, for example `kv.ttl: yes (probe kv::kv.ttl, at 1700000000)`. A `no row` rejection also says when that capability is recorded for the same backend under another version or config:
 
 ```rust
 use capant::*;
