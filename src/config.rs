@@ -87,6 +87,13 @@ impl Config {
         })
     }
 
+    /// Every fact as `(key, value)`, in the order [`Display`](fmt::Display) writes them: sorted by
+    /// key, each key once (`with` replaces a value and `parse` rejects a repeated key, so a
+    /// config never holds two values for one key). An empty config yields nothing.
+    pub fn iter(&self) -> impl DoubleEndedIterator<Item = (&str, &str)> + ExactSizeIterator {
+        self.0.iter().map(|(k, v)| (k.as_str(), v.as_str()))
+    }
+
     /// Whether there are no facts.
     pub fn is_empty(&self) -> bool {
         self.0.is_empty()
@@ -115,6 +122,47 @@ mod tests {
         assert_eq!(c.to_string(), "collation=bin;schema=none");
         assert_eq!(Config::parse(&c.to_string()).unwrap(), c);
         assert_eq!(Config::parse("").unwrap(), Config::new());
+    }
+
+    #[test]
+    fn iter_yields_pairs_sorted_by_key() {
+        let c = Config::new().with("mode", "fast").with("arch", "x86_64").with("os", "linux");
+        let got: Vec<(&str, &str)> = c.iter().collect();
+        assert_eq!(got, vec![("arch", "x86_64"), ("mode", "fast"), ("os", "linux")]);
+    }
+
+    #[test]
+    fn iter_of_an_empty_config_yields_nothing() {
+        assert_eq!(Config::new().iter().count(), 0);
+        assert_eq!(Config::parse("").unwrap().iter().len(), 0);
+    }
+
+    #[test]
+    fn iter_is_in_display_order() {
+        let c = Config::parse("b=2;a=1;c=3").unwrap();
+        let rebuilt = c.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(";");
+        assert_eq!(rebuilt, c.to_string());
+        assert_eq!(c.iter().next_back(), Some(("c", "3")));
+        assert_eq!(c.iter().len(), 3);
+    }
+
+    #[test]
+    fn a_key_is_yielded_once_with_its_latest_value() {
+        let c = Config::new().with("a", "1").with("a", "2");
+        assert_eq!(c.iter().collect::<Vec<_>>(), vec![("a", "2")]);
+        assert_eq!(Config::parse("a=1;a=2"), Err(ConfigError::DuplicateKey("a".into())));
+    }
+
+    #[test]
+    fn an_equals_sign_in_a_value_round_trips_but_a_semicolon_does_not() {
+        let c = Config::new().with("url", "x=1&y=2");
+        assert_eq!(c.iter().collect::<Vec<_>>(), vec![("url", "x=1&y=2")]);
+        assert_eq!(Config::parse(&c.to_string()).unwrap(), c);
+        // control: `;` separates facts, so a value holding one reads back as a different, bad config
+        let semi = Config::new().with("list", "a;b");
+        assert_eq!(semi.iter().collect::<Vec<_>>(), vec![("list", "a;b")]);
+        assert_eq!(Config::parse(&semi.to_string()), Err(ConfigError::BadPair("b".into())));
+        assert!(!semi.writable());
     }
 
     #[test]

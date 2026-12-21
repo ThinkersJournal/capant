@@ -66,7 +66,7 @@ assert_eq!(matrix.rows()[0].subject.to_string(), "kv.get");
 assert_eq!(matrix.rows()[0].evidence.probed_at, None);
 ```
 
-A `Config` (the facts a row holds under, such as `mode=fast`) is built with `Config::new().with("mode", "fast")`; read it with `get("mode")`, which returns an `Option<&str>`, and `is_empty()`; it prints sorted by key as `key=value` pairs joined by `;`. There is no method that lists the keys: to list them, split `config.to_string()` on `;`, then each piece on its first `=`. `CapabilityId` and `Config` both implement `Display`, so `to_string()` works on them. The builders chain by value: `Row::capability(..)` returns a `Row`, and `.config(Config)` and `.evidence(Evidence)` each take it and return it, as `Evidence::probe(..).at(secs)` does:
+A `Config` (the facts a row holds under, such as `mode=fast`) is built with `Config::new().with("mode", "fast")`; read it with `get("mode")`, which returns an `Option<&str>`, and `is_empty()`; it prints sorted by key as `key=value` pairs joined by `;`. `iter()` lists the facts as `(key, value)` pairs of `&str`, in that same sorted order, each key once (`with` replaces a value, and `parse` rejects a repeated key); an empty config yields nothing. A value may contain `=`, but a `;` in a value does not read back from the `key=value;key=value` text. `CapabilityId` and `Config` both implement `Display`, so `to_string()` works on them. The builders chain by value: `Row::capability(..)` returns a `Row`, and `.config(Config)` and `.evidence(Evidence)` each take it and return it, as `Evidence::probe(..).at(secs)` does:
 
 ```rust
 use capant::*;
@@ -76,6 +76,9 @@ assert_eq!(config.get("mode"), Some("fast"));
 assert_eq!(config.get("nope"), None);
 assert!(!config.is_empty() && Config::new().is_empty());
 assert_eq!(config.to_string(), "arch=x86_64;mode=fast");
+let pairs: Vec<(&str, &str)> = config.iter().collect();
+assert_eq!(pairs, vec![("arch", "x86_64"), ("mode", "fast")]);
+assert_eq!(Config::new().iter().count(), 0);
 ```
 
 In a written file a column such as `probed_at` is present when any row has a value for it, and a row without one has an empty cell there.
