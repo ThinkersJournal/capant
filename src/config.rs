@@ -21,7 +21,9 @@ impl fmt::Display for ConfigError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ConfigError::BadPair(p) => write!(f, "config piece {p:?} is not key=value"),
-            ConfigError::Unwritable(p) => write!(f, "config fact {p:?} cannot be written as key=value text"),
+            ConfigError::Unwritable(p) => {
+                write!(f, "config fact {p:?} cannot be written as key=value text")
+            }
             ConfigError::DuplicateKey(k) => write!(f, "config key {k:?} appears twice"),
         }
     }
@@ -152,9 +154,15 @@ mod tests {
 
     #[test]
     fn iter_yields_pairs_sorted_by_key() {
-        let c = Config::new().with("mode", "fast").with("arch", "x86_64").with("os", "linux");
+        let c = Config::new()
+            .with("mode", "fast")
+            .with("arch", "x86_64")
+            .with("os", "linux");
         let got: Vec<(&str, &str)> = c.iter().collect();
-        assert_eq!(got, vec![("arch", "x86_64"), ("mode", "fast"), ("os", "linux")]);
+        assert_eq!(
+            got,
+            vec![("arch", "x86_64"), ("mode", "fast"), ("os", "linux")]
+        );
     }
 
     #[test]
@@ -166,7 +174,11 @@ mod tests {
     #[test]
     fn iter_is_in_display_order() {
         let c = Config::parse("b=2;a=1;c=3").unwrap();
-        let rebuilt = c.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(";");
+        let rebuilt = c
+            .iter()
+            .map(|(k, v)| format!("{k}={v}"))
+            .collect::<Vec<_>>()
+            .join(";");
         assert_eq!(rebuilt, c.to_string());
         assert_eq!(c.iter().next_back(), Some(("c", "3")));
         assert_eq!(c.iter().len(), 3);
@@ -176,7 +188,10 @@ mod tests {
     fn a_key_is_yielded_once_with_its_latest_value() {
         let c = Config::new().with("a", "1").with("a", "2");
         assert_eq!(c.iter().collect::<Vec<_>>(), vec![("a", "2")]);
-        assert_eq!(Config::parse("a=1;a=2"), Err(ConfigError::DuplicateKey("a".into())));
+        assert_eq!(
+            Config::parse("a=1;a=2"),
+            Err(ConfigError::DuplicateKey("a".into()))
+        );
     }
 
     #[test]
@@ -187,7 +202,10 @@ mod tests {
         // control: `;` separates facts, so a value holding one reads back as a different, bad config
         let semi = Config::new().with("list", "a;b");
         assert_eq!(semi.iter().collect::<Vec<_>>(), vec![("list", "a;b")]);
-        assert_eq!(Config::parse(&semi.to_string()), Err(ConfigError::BadPair("b".into())));
+        assert_eq!(
+            Config::parse(&semi.to_string()),
+            Err(ConfigError::BadPair("b".into()))
+        );
         assert!(!semi.writable());
     }
 
@@ -213,7 +231,10 @@ mod tests {
                 }
             }
         }
-        assert!(accepted == 8, "control: ordinary facts are accepted ({accepted})");
+        assert!(
+            accepted == 8,
+            "control: ordinary facts are accepted ({accepted})"
+        );
         assert_eq!(
             Config::new().try_with("a", "x;y"),
             Err(ConfigError::Unwritable("a=x;y".into()))
@@ -222,7 +243,10 @@ mod tests {
             Config::new().try_with("", "x"),
             Err(ConfigError::Unwritable("=x".into()))
         );
-        assert_eq!(Config::new().try_with("u", "x=1").unwrap().get("u"), Some("x=1"));
+        assert_eq!(
+            Config::new().try_with("u", "x=1").unwrap().get("u"),
+            Some("x=1")
+        );
     }
 
     #[test]
