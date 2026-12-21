@@ -66,6 +66,18 @@ assert_eq!(matrix.rows()[0].subject.to_string(), "kv.get");
 assert_eq!(matrix.rows()[0].evidence.probed_at, None);
 ```
 
+A `Config` (the facts a row holds under, such as `mode=fast`) is built with `Config::new().with("mode", "fast")`; read it with `get("mode")`, which returns an `Option<&str>`, and `is_empty()`; it prints sorted by key as `key=value` pairs joined by `;`. `CapabilityId` and `Config` both implement `Display`, so `to_string()` works on them:
+
+```rust
+use capant::*;
+
+let config = Config::new().with("mode", "fast").with("arch", "x86_64");
+assert_eq!(config.get("mode"), Some("fast"));
+assert_eq!(config.get("nope"), None);
+assert!(!config.is_empty() && Config::new().is_empty());
+assert_eq!(config.to_string(), "arch=x86_64;mode=fast");
+```
+
 In a written file a column such as `probed_at` is present when any row has a value for it, and a row without one has an empty cell there.
 
 A state is `State::Yes`, `State::No(Reason)` or `State::Unverified(Why)`. A `Reason` is `Missing`, `Wrong` or `Other(String)` (any free text), so a hand-written "no" is `State::No(Reason::Missing)` or `State::No(Reason::Other("timed out".to_string()))`, and it prints as `no (missing)` or `no (timed out)`:
@@ -181,7 +193,7 @@ About that example:
 - The minimum Rust version is the `rust-version` in `Cargo.toml` (1.88; the crate is edition 2024).
 - A `Config` is a map of text keys to text values: `Config::new().with("mode", "fast")`. Put one on a `Surface` (the third argument of `Surface::new`) or on a row with `Row::capability(..).config(c)`. A backend's version is the second argument of `Surface::new` and the third of `Row::capability`.
 - To turn the `probed_at` text of a row into a `Timestamp` use `capant::time::parse("2026-01-02T03:04:05Z")` (`None` for any other form); `capant::time::format` goes the other way.
-- A probe that panics is recorded as `unverified (probe panicked)` and `generate` carries on. The panic's own message still goes to standard error, as for any panic. `report.stale` is a `Vec<String>`, one line per stale row.
+- A probe that panics is recorded as `unverified (probe panicked)` and `generate` carries on. The panic's own message still goes to standard error, as for any panic. `report.stale` is a `Vec<String>`, one line per stale row, written `<capability> on <backend>` (for example `kv.get on mem`).
 - Small signatures: `Matrix::new()` and `matrix.push(row)` (takes `&mut self`, returns nothing); `Config` is `Clone`, and `Config::with` takes the config and returns it; `check(committed_text: &str, fresh: &Matrix, &ctx)` returns a `Report`; the `warnings` of `parse` are `Warning` values with no `Display`, so print them with `{:?}`, and a duplicate is two rows with the same kind, subject, backend, version and config.
 - `can_probe` returning `false` means this machine cannot reach that provider. `generate` then keeps its rows from the committed matrix if there is exactly one per capability and every `yes` names its probe (a kept `yes` is marked inherited, and is not verified by this run). Otherwise its rows are `unverified (not set up)`.
 - In the file an unverified row has `enabled` = `no` and a `reason` starting `UNVERIFIED:` (or reading `no probe for this capability yet`); it reads back as unverified, not as `no`.
