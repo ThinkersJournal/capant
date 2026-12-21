@@ -63,5 +63,23 @@ class Check(unittest.TestCase):
         self.assertEqual(len(pl.page_rows(PAGE.replace("\n", "\r\n"))), 2)
 
 
+    def test_an_earlier_table_with_another_header_is_skipped(self):
+        page = "| Project | Notes |\n|---|---|\n| zeta | `no.rs` |\n\n" + PAGE
+        self.assertEqual([r[0] for r in pl.page_rows(page)], ["alpha", "beta"])
+
+    def test_planned_and_claimed_links_are_not_partial(self):
+        g = graph(("a", "x", "f", "planned"), ("b", "y", "g", "claimed"), ("c", "z", "h", "partial"))
+        self.assertEqual(pl.graph_partials(g), [("c", "z", "h")])
+
+    def test_main_exit_codes(self):
+        d = tempfile.mkdtemp()
+        gp, pp = os.path.join(d, "g.json"), os.path.join(d, "p.md")
+        open(pp, "w").write(PAGE)
+        json.dump(graph(("alpha", "kv", "src/a.rs", "partial"), ("beta", "rank", "src/b.rs", "partial")), open(gp, "w"))
+        self.assertEqual(pl.main(["--graph", gp, "--page", pp]), 0)
+        json.dump(graph(("alpha", "kv", "src/a.rs", "partial")), open(gp, "w"))
+        self.assertEqual(pl.main(["--graph", gp, "--page", pp]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

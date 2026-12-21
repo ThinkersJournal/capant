@@ -77,5 +77,26 @@ class Moved(unittest.TestCase):
         self.assertEqual((rows[0][3], rows[0][4]), (new[:10], 0))
 
 
+    def test_listed_repo_with_no_checkout_folder_is_skipped(self):
+        repos = {"repos": [{"repo": "o/beta", "kind": "lane", "lane": "beta"}]}
+        g = {"capabilities": [], "projects": [{"id": "beta", "provides": [["kv", "built", "x.rs", "abc1234"]]}]}
+        self.assertEqual(mr.moved(g, repos, self.root), ([], [("beta", "kv", "no checkout")]))
+
+    def test_output_labels_moved_and_same(self):
+        import contextlib, io
+        run(self.repo, "update-ref", "refs/remotes/origin/main", "HEAD")
+        self.commit_change("src/a.rs")
+        g = self.graph(("kv", "built", "src/a.rs", f"at {self.sha[:10]}"), ("kv2", "built", "src/b.rs", f"at {self.sha[:10]}"))
+        gp, rp = os.path.join(self.root, "g.json"), os.path.join(self.root, "r.json")
+        json.dump(g, open(gp, "w"))
+        json.dump(self.repos, open(rp, "w"))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(mr.main(["--graph", gp, "--repos", rp, "--root", self.root]), 0)
+        lines = out.getvalue().splitlines()
+        self.assertTrue(lines[0].startswith("MOVED alpha / kv "), lines[0])
+        self.assertTrue(lines[1].startswith("same  alpha / kv2 "), lines[1])
+
+
 if __name__ == "__main__":
     unittest.main()
