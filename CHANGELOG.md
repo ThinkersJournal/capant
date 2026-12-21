@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.40 - 2026-12-21 (allocated by pm-assist; docs and tools only, not breaking)
+
+- Docs and tools: graph rows re-read, a partial-links page, and tests for the coverage check.
+
 ## 0.1.39 - 2026-12-20 (allocated by pm-assist; docs only, not breaking)
 
 - Docs: README names the explain line shape, the probe-failure line and the minimum Rust version; graph rows re-read.
