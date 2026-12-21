@@ -59,6 +59,10 @@ impl Config {
     }
 
     /// This config plus one fact (replacing an existing value for the key).
+    ///
+    /// Does not check writability: a key or value holding `;`, a tab or a line break (or a key that
+    /// is empty or holds `=`) builds a config that [`Display`](fmt::Display) writes and
+    /// [`parse`](Config::parse) cannot read back. Use [`try_with`](Config::try_with) for untrusted input.
     #[must_use]
     pub fn with(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
         self.0.insert(key.into(), value.into());
