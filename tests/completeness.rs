@@ -22,28 +22,15 @@ fn read_back(r: Row) -> Result<Matrix, ParseError> {
 #[test]
 fn facts_that_cannot_be_written_are_refused_not_changed() {
     // Control: `=` in a value is writable and survives.
-    let fine = row().config(Config::new().with("k", "a=b c"));
+    let fine = row().config(Config::new().with("k", "a=b c").unwrap());
     assert_eq!(
         read_back(fine.clone()).unwrap(),
         Matrix::from_rows(vec![fine])
     );
 
-    let bad = [
-        Config::new().with("k", "x;os=linux"),
-        Config::new().with("k", "a\tb"),
-        Config::new().with("k", "a\nb"),
-        Config::new().with("a=b", "v"),
-        Config::new().with("", "v"),
-    ];
-    for c in bad {
-        assert!(read_back(row().config(c.clone())).is_err(), "config {c:?}");
-        let ev = Evidence::probe("p").environment(c.clone());
-        assert!(read_back(row().evidence(ev)).is_err(), "environment {c:?}");
-        let ev = Evidence::probe("p").inherited_from(c.clone());
-        assert!(read_back(row().evidence(ev)).is_err(), "inherited {c:?}");
-        let mut r = row();
-        r.metadata = c.clone();
-        assert!(read_back(r).is_err(), "metadata {c:?}");
+    // A config that could not be written cannot be built: `with` refuses each of these.
+    for (k, v) in [("k", "x;os=linux"), ("k", "a\tb"), ("k", "a\nb"), ("a=b", "v"), ("", "v")] {
+        assert!(Config::new().with(k, v).is_err(), "{k:?}={v:?}");
     }
     assert!(read_back(row().evidence(Evidence::probe("a;b=c"))).is_err());
 }

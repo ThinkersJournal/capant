@@ -81,7 +81,7 @@ fn yes(cap: &str) -> Row {
 }
 
 fn regen(committed: Vec<Row>) -> Matrix {
-    let ctx = Context::new(900, Config::new().with("os", "linux"));
+    let ctx = Context::new(900, Config::new().with("os", "linux").unwrap());
     generate(
         &[provider()],
         &caps(),
@@ -115,7 +115,7 @@ fn carry_over_needs_each_wanted_capability_exactly_once() {
 
 #[test]
 fn carry_over_marks_only_yes_rows_and_keeps_an_existing_origin() {
-    let old = Config::new().with("os", "windows");
+    let old = Config::new().with("os", "windows").unwrap();
     let kept = yes("a").evidence(Evidence::probe("p").at(5).inherited_from(old.clone()));
     let no = Row::capability(id("b"), "acct", "1", State::No(Reason::Wrong));
     let m = regen(vec![kept, no]);

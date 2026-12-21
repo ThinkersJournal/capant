@@ -66,12 +66,12 @@ assert_eq!(matrix.rows()[0].subject.to_string(), "kv.get");
 assert_eq!(matrix.rows()[0].evidence.probed_at, None);
 ```
 
-A `Config` (the facts a row holds under, such as `mode=fast`) is built with `Config::new().try_with("mode", "fast")` (it returns a `Result`; `with` takes the same arguments and returns the config directly, but does not check them); read it with `get("mode")`, which returns an `Option<&str>`, and `is_empty()`; it prints sorted by key as `key=value` pairs joined by `;`. `iter()` lists the facts as `(key, value)` pairs of `&str`, in that same sorted order, each key once (`with` replaces a value, and `parse` rejects a repeated key); an empty config yields nothing. `Row::config` is a `Config` and `Row::version` a `String`; the `warnings` of `parse` are a `Vec<Warning>`. A `ConfigError` prints as a sentence and its `Unwritable` payload is the whole fact as one `key=value` string (for example `a=x;y`); `Config::parse` of the text of such a config gives `Err(ConfigError::BadPair(..))` for the piece after the `;`. A value may contain `=`, but a `;`, tab or line break in a value, or a key that is empty or holds `=`, `;`, a tab or a line break, does not read back from the `key=value;key=value` text: `with` does not check, so use `try_with(key, value)`, which returns `Err(ConfigError::Unwritable(..))` for such a fact, and every config built with `new` and `try_with` reads back as itself through `Config::parse`. `CapabilityId` and `Config` both implement `Display`, so `to_string()` works on them. The builders chain by value: `Row::capability(..)` returns a `Row`, and `.config(Config)` and `.evidence(Evidence)` each take it and return it, as `Evidence::probe(..).at(secs)` does:
+A `Config` (the facts a row holds under, such as `mode=fast`) is built with `Config::new().with("mode", "fast")`, which takes the config and returns a `Result<Config, ConfigError>` (since the release after 0.1.40; before it `with` returned the config directly and did not check); read it with `get("mode")`, which returns an `Option<&str>`, and `is_empty()`; it prints sorted by key as `key=value` pairs joined by `;`. `iter()` lists the facts as `(key, value)` pairs of `&str`, in that same sorted order, each key once (`with` replaces a value, and `parse` rejects a repeated key); an empty config yields nothing. A value may contain `=`, but a `;`, tab or line break in a value, or a key that is empty or holds `=`, `;`, a tab or a line break, does not read back from the `key=value;key=value` text: `with(key, value)` returns `Err(ConfigError::Unwritable(..))` for such a fact, so every config built with `new` and `with` reads back as itself through `Config::parse`. `CapabilityId` and `Config` both implement `Display`, so `to_string()` works on them. The builders chain by value: `Row::capability(..)` returns a `Row`, and `.config(Config)` and `.evidence(Evidence)` each take it and return it, as `Evidence::probe(..).at(secs)` does:
 
 ```rust
 use capant::*;
 
-let config = Config::new().try_with("mode", "fast").unwrap().try_with("arch", "x86_64").unwrap();
+let config = Config::new().with("mode", "fast").unwrap().with("arch", "x86_64").unwrap();
 assert_eq!(config.get("mode"), Some("fast"));
 assert_eq!(config.get("nope"), None);
 assert!(!config.is_empty() && Config::new().is_empty());
@@ -79,7 +79,7 @@ assert_eq!(config.to_string(), "arch=x86_64;mode=fast");
 let pairs: Vec<(&str, &str)> = config.iter().collect();
 assert_eq!(pairs, vec![("arch", "x86_64"), ("mode", "fast")]);
 assert_eq!(Config::new().iter().count(), 0);
-assert!(Config::new().try_with("list", "a;b").is_err());
+assert!(Config::new().with("list", "a;b").is_err());
 assert_eq!(Config::parse(&config.to_string()), Ok(config.clone()));
 ```
 
@@ -196,10 +196,10 @@ About that example:
 
 - `now` is a `Timestamp`, which is `i64` seconds since the epoch. The fixed numbers stand in for the current time: take it from `std::time::SystemTime` and convert it to `i64`.
 - The minimum Rust version is the `rust-version` in `Cargo.toml` (1.88; the crate is edition 2024).
-- A `Config` is a map of text keys to text values: `Config::new().with("mode", "fast")`. Put one on a `Surface` (the third argument of `Surface::new`) or on a row with `Row::capability(..).config(c)`. A backend's version is the second argument of `Surface::new` and the third of `Row::capability`.
+- A `Config` is a map of text keys to text values: `Config::new().with("mode", "fast").unwrap()`. Put one on a `Surface` (the third argument of `Surface::new`) or on a row with `Row::capability(..).config(c)`. A backend's version is the second argument of `Surface::new` and the third of `Row::capability`.
 - To turn the `probed_at` text of a row into a `Timestamp` use `capant::time::parse("2026-01-02T03:04:05Z")` (`None` for any other form); `capant::time::format` goes the other way.
 - A probe that panics is recorded as `unverified (probe panicked)` and `generate` carries on. The panic's own message still goes to standard error, as for any panic. `report.stale` is a `Vec<String>`, one line per stale row, written `<capability> on <backend>` (for example `kv.get on mem`).
-- Small signatures: `Matrix::new()` and `matrix.push(row)` (takes `&mut self`, returns nothing); `Config` is `Clone`, and `Config::with` takes the config and returns it; `check(committed_text: &str, fresh: &Matrix, &ctx)` returns a `Report`; the `warnings` of `parse` are `Warning` values with no `Display`, so print them with `{:?}`, and a duplicate is two rows with the same kind, subject, backend, version and config.
+- Small signatures: `Matrix::new()` and `matrix.push(row)` (takes `&mut self`, returns nothing); `Config` is `Clone`, and `Config::with` takes the config and returns a `Result` of it; `check(committed_text: &str, fresh: &Matrix, &ctx)` returns a `Report`; the `warnings` of `parse` are `Warning` values with no `Display`, so print them with `{:?}`, and a duplicate is two rows with the same kind, subject, backend, version and config.
 - `can_probe` returning `false` means this machine cannot reach that provider. `generate` then keeps its rows from the committed matrix if there is exactly one per capability and every `yes` names its probe (a kept `yes` is marked inherited, and is not verified by this run). Otherwise its rows are `unverified (not set up)`.
 - In the file an unverified row has `enabled` = `no` and a `reason` starting `UNVERIFIED:` (or reading `no probe for this capability yet`); it reads back as unverified, not as `no`.
 - Printing a `Report` (`{report}`) gives one line per problem (joined by a newline, no trailing one), each starting with the field's name, or `ok` (a matrix whose rows are all `unverified (not set up)` also passes, because `check` only compares the file with a fresh run). `parse_error` and `warnings` are about the committed file; `missing` lines are in the fresh run but not in the committed file, `unexpected` lines the reverse; `reordered` is the same lines in another order; `stale` is committed `yes` rows that are too old; `carried` is inherited rows, listed for review only: never a failure and not printed. `probed_at` is not compared. Failing the job is yours: exit non-zero when `!report.is_ok()`. (`Display`, `rejected()` and the version/config hint arrived in 0.1.18, so 0.1.18 and later have them.)

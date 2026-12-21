@@ -41,7 +41,9 @@ fn word(r: &mut Rng, alpha: &[char]) -> String {
 fn config(r: &mut Rng, alpha: &[char]) -> Config {
     let mut c = Config::new();
     for _ in 0..r.below(3) {
-        c = c.with(word(r, alpha), text(r, alpha, 5));
+        if let Ok(next) = c.clone().with(word(r, alpha), text(r, alpha, 5)) {
+            c = next;
+        }
     }
     c
 }

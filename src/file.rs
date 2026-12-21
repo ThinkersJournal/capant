@@ -296,7 +296,7 @@ fn parse_row(h: &[&str], f: &[&str], line: usize) -> Result<Row, ParseError> {
                 probe = Some(v);
             } else {
                 // Both keys named: `probe` is the id, keep `test` as an ordinary fact.
-                metadata = metadata.with(key, v);
+                metadata = metadata.with_unchecked(key, v);
             }
         }
     }
@@ -359,7 +359,7 @@ fn facts(c: &Config) -> String {
 
 fn metadata_of(r: &Row) -> Config {
     match &r.evidence.probe {
-        Some(p) => r.metadata.clone().with("probe", p.clone()),
+        Some(p) => r.metadata.clone().with_unchecked("probe", p.clone()),
         None => r.metadata.clone(),
     }
 }
@@ -435,4 +435,43 @@ pub fn write(matrix: &Matrix) -> String {
         out.push('\n');
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{CapabilityId, Evidence, State};
+
+    fn row() -> Row {
+        Row::capability(CapabilityId::new("kv.get").unwrap(), "mem", "1", State::Yes)
+    }
+
+    /// `Config::with` refuses these, so only the crate itself can still build one: the writer's
+    /// own guard must refuse each, and mark it, in every column a fact map can sit in.
+    #[test]
+    fn the_writer_refuses_a_fact_map_that_cannot_be_read_back() {
+        let bad = [
+            ("k", "x;os=linux"),
+            ("k", "a\tb"),
+            ("k", "a\nb"),
+            ("a=b", "v"),
+            ("", "v"),
+        ]
+        .map(|(k, v)| Config::new().with_unchecked(k, v));
+        for c in bad {
+            let mut rows = vec![row().config(c.clone())];
+            let mut r = row();
+            r.metadata = c.clone();
+            rows.push(r);
+            rows.push(row().evidence(Evidence::probe("p").environment(c.clone())));
+            rows.push(row().evidence(Evidence::probe("p").inherited_from(c.clone())));
+            for r in rows {
+                let text = write(&Matrix::from_rows(vec![r]));
+                assert!(text.contains(UNWRITABLE), "{c:?} written\n{text:?}");
+                assert!(parse(&text).is_err(), "{c:?} read back\n{text:?}");
+            }
+        }
+        let fine = write(&Matrix::from_rows(vec![row().config(Config::new().with("k", "a=b c").unwrap())]));
+        assert!(!fine.contains(UNWRITABLE), "control: a writable fact is not marked");
+    }
 }
