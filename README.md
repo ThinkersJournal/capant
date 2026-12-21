@@ -52,6 +52,17 @@ assert_eq!(state(fresh, 2_000), "yes");
 
 `resolve` returns a `Resolved` whose public fields include `state` (and `inherited`, `evidence`, `elsewhere`); a `Row` has public fields too (`backend`, `version`, `config`, `state`, `evidence`, `note`, `metadata`), so a row can be read directly. A probe that panics leaves a `no` row with the reason `UNVERIFIED: probe panicked` (its panic message still prints to stderr); in a trial, `check` of that file against a fresh run that panicked the same way returned ok, since both sides were unverified.
 
+A state is `State::Yes`, `State::No(Reason)` or `State::Unverified(Why)`. A `Reason` is `Missing`, `Wrong` or `Other(String)` (any free text), so a hand-written "no" is `State::No(Reason::Missing)` or `State::No(Reason::Other("timed out".to_string()))`, and it prints as `no (missing)` or `no (timed out)`:
+
+```rust
+use capant::*;
+
+assert_eq!(State::No(Reason::Missing).to_string(), "no (missing)");
+assert_eq!(State::No(Reason::Other("timed out".to_string())).to_string(), "no (timed out)");
+```
+
+Times are whole seconds since 1970-01-01 UTC: `Context::new(now, ..)`, `Evidence::at(secs)` and the `probed_at` column all use them, and a file writes them as `YYYY-MM-DDTHH:MM:SSZ`. So a small number such as `1_000` is written `1970-01-01T00:16:40Z`; use real clock seconds in real use.
+
 Needs come in two kinds. `Need::new(required)` must all be `yes`; `.prefer(preferred)` only orders the providers that qualify, most important first, and never excludes one. `satisfying()` lists the qualifying providers best first, and `check(name)` explains a rejected one:
 
 ```rust
