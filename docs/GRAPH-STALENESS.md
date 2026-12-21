@@ -1,6 +1,6 @@
 # Which capability-graph rows have moved under their ref
 
-Read 2026-12-21 from `C:\Projects\CAPABILITY-GRAPH.json` (portfolio-history `5c537a5`) and each project's fetched `origin/main`. For every built or partial link whose text names a commit, the table counts the commits since the newest such commit (`git rev-list --count <sha>..origin/main`, all paths, and again limited to the file the row cites). A zero for the cited file means that file has not changed since the read; it does NOT mean the row's sentences are true, and a non-zero count does not mean they are false. Population: 32 of the 35 links name a commit that exists in the project's checkout (the 3 pm-tools links cite absolute paths on disk and are not in git).
+Read 2026-12-21 from `C:\Projects\CAPABILITY-GRAPH.json` (portfolio-history `5c537a5`) and each project's fetched `origin/main`. For every built or partial link whose text names a commit, the table counts the commits since the newest such commit (`git rev-list --count <sha>..origin/main`, all paths, and again limited to the file the row cites). A zero for the cited file means that file has not changed since the read; it does NOT mean the row's sentences are true, and a non-zero count does not mean they are false. Population ("35 built or partial links" means the links in the graph whose state is `built` or `partial`: 15 built and 20 partial, out of 54 links of every state): 32 of the 35 links name a commit that exists in the project's checkout (the 3 pm-tools links cite absolute paths on disk and are not in git).
 
 | Project | Capability | Row read at | Commits to the cited file since | All commits since |
 |---|---|---|---|---|
@@ -26,10 +26,10 @@ Read 2026-12-21 from `C:\Projects\CAPABILITY-GRAPH.json` (portfolio-history `5c5
 Existence and the named facts only; nothing built or run.
 
 - **unpopped kernels** (`origin/main` `0eee29da`): `Backend` is at `backend.rs:700` (the row says `:650`), `Compiler` at `jit.rs:271` (held), `impl Backend for CpuC` at `crates/unpopped-cpu-c/src/lib.rs:81` (row `:67`), `cfamily.rs` exists. The row's "1149 `#[test]` lines" is now 3193 `#[test]` attributes by `git grep -c` over `crates/unpopped`; the two counts use different methods, so only the direction is a finding. Verdict: sentences hold, two line numbers and one count have drifted.
-- **synapse agent-messaging, tool-providers, agent-identity-roles** (`f9e9a62d`): `Mailbox::ack` is at `src/mailbox.rs:1343` (row `:993`); `src/delivery_ack.rs`, `tests/mailbox.rs`, `tests/mailbox_crash.rs`, `crates/synapsed/tests/api.rs`, `src/roles.rs` (header still describes an increasing epoch and `Superseded`), `crates/synapsed/tests/roles_admin.rs` and `crates/synapse-mcp-server/tests/adapter.rs` all exist. Verdict: held, one line number drifted.
+- **synapse agent-messaging, tool-providers, agent-identity-roles** (`f9e9a62d`): `Mailbox::ack` is at `src/mailbox.rs:1343` (row `:993`); `src/delivery_ack.rs`, `tests/mailbox.rs`, `tests/mailbox_crash.rs`, `crates/synapsed/tests/api.rs`, `src/roles.rs` (header still describes an increasing epoch and `Superseded`, as the row says: a pass), `crates/synapsed/tests/roles_admin.rs` and `crates/synapse-mcp-server/tests/adapter.rs` all exist. Verdict: held, one line number drifted.
 - **auth-framework auth** (`e1700d66`): `src/auth.rs`, `src/api/mfa.rs`, `src/protocols/paseto.rs`, `PROTOCOLS.md` and `src/server/oidc` exist. The row says 135 files under `tests/`; `git ls-tree -r` lists 171 now. Verdict: held, one count drifted.
 
-The rest of the table is a to-do list for the next words check, not a result: those rows have not been re-read.
+(Status at the end of the page: all 16 moved rows have since been re-read, 14 on 2026-12-21 in the three batches below and 2 on 2026-12-20; this section was written first.)
 
 ## Second batch re-read (2026-12-21; five more of the moved rows)
 
@@ -43,7 +43,7 @@ Against freshly fetched `origin/main`: lightbulb `5788491`, agentlife `2ad94aa`,
 | webhostant host-serve | Held in words (README line 4 still says the real-account tests have not run on the current code; the three source files exist). The test counts differ: the row says conformance 11, host 7, cloudflare 14; `git grep -c '#[test]'` now gives 21, 16 and 28. The row's counting method is not recorded, so only the direction (more tests) is a finding. |
 | releaseant release-publish | Held. `plan.rs`, `pipeline.rs`, `ledger.rs` (header: "append-only JSON Lines ledger"), `tag.rs` ("annotated `v<version>`") and `yank.rs` exist, as do `tests/package_table.rs` and `tests/tag_cli.rs`. |
 
-Corrected rows: none. Drifted: 2 line numbers (lightbulb, both rows; the `:28` one was already noted in ROADMAP C53) and one count set (webhostant). Rows not yet re-read from the moved list: secretant secrets, alarmant alert-human (re-read 2026-12-20 for its text), coderipper static-analysis, overmind route-models, mlmf model-files, persistant durable-storage.
+Corrected rows: none. Drifted: 2 line numbers (lightbulb, both rows; the `:28` one was already noted in this repo's `ROADMAP.md` row C53) and one count set (webhostant). All 16 moved rows are now read; the full count is in the last line of the third batch.
 
 ## Third batch re-read (2026-12-21; the last four moved rows; secretant secrets was re-read 2026-12-20)
 
@@ -58,7 +58,7 @@ Against freshly fetched `origin/main`: overmind `42e3d96`, mlmf `c3304e2`, persi
 
 Across the three batches (14 of the 16 moved rows; secretant secrets and alarmant were re-read on 2026-12-20 for their text): 1 row corrected, the rest held with drifted line numbers or counts.
 
-## The three links with no commit named, and the graph range f93483a..5c537a5 (2026-12-21)
+## The three links with no commit named (four files), and the graph range f93483a..5c537a5 (2026-12-21)
 
 **pm-tools (merge-gate, work-dispatch, observability).** `C:/Projects/tools` is not a git tree, but the bare repo `C:\Projects\.portfolio-history.git` snapshots it (`git ls-files tools/gm.sh` lists the file there). So each row can be dated by that file's last snapshot commit, read with `git --git-dir=C:/Projects/.portfolio-history.git log -1 -- tools/<file>`. The rows were read 2026-11-01 without a ref.
 
@@ -71,4 +71,8 @@ Across the three batches (14 of the 16 moved rows; secretant secrets and alarman
 
 Words re-read against the working copy today (the snapshot is a copy of the same files): `gm.sh` still takes a lock so one gate runs at a time (line 3, 7), refuses a base other than main (line 17), has the version-line precheck (line 22) and the known-red advisory handling (line 19-20); `lane-queue.py` header still lists GATE, LANE, RUN and IDLE; `lane-pulse.sh` header still describes silence only and a grep for cost, token and spend finds nothing. All three held; the three graph rows now cite these snapshot commits (portfolio-history `2b334b6`).
 
-**Graph range `f93483a..5c537a5`.** The range holds 1 commit (5c537a5), not 5; it changed fuel sampling and run-model text only, rows read at `6eae1a397` (ROADMAP C53 to C56). Since `5c537a5` the only graph commit is `36c62f5` (overmind, above). No other row is touched.
+**Graph range `f93483a..5c537a5`.** The range holds 1 commit (5c537a5), not 5; it changed fuel sampling and run-model text only, rows read at `6eae1a397` (this repo's `ROADMAP.md` rows C53 to C56, the words check on the fuel rows). Since `5c537a5` the only graph commit is `36c62f5` (overmind, above). No other row is touched.
+
+## What to do next
+
+Re-run `python tools/moved_refs.py --graph C:/Projects/CAPABILITY-GRAPH.json --repos C:/Projects/tools/portfolio-repos.json --root C:/Projects` (after a `git fetch` in each repo) to regenerate the first table; words-check any row it marks MOVED whose own text has no re-read note newer than that move. A zero never clears a row.
