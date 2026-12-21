@@ -29,7 +29,13 @@ fn facts_that_cannot_be_written_are_refused_not_changed() {
     );
 
     // A config that could not be written cannot be built: `with` refuses each of these.
-    for (k, v) in [("k", "x;os=linux"), ("k", "a\tb"), ("k", "a\nb"), ("a=b", "v"), ("", "v")] {
+    for (k, v) in [
+        ("k", "x;os=linux"),
+        ("k", "a\tb"),
+        ("k", "a\nb"),
+        ("a=b", "v"),
+        ("", "v"),
+    ] {
         assert!(Config::new().with(k, v).is_err(), "{k:?}={v:?}");
     }
     assert!(read_back(row().evidence(Evidence::probe("a;b=c"))).is_err());

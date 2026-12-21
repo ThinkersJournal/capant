@@ -105,7 +105,11 @@ fn a_no_row_rejection_says_where_rows_do_exist() {
     );
 
     // A config mismatch alone is reported too.
-    let eval = ask(provider("m", "3", Config::new().with("os", "windows").unwrap()));
+    let eval = ask(provider(
+        "m",
+        "3",
+        Config::new().with("os", "windows").unwrap(),
+    ));
     let place = &eval.entries()[0].outcomes[0].elsewhere;
     assert!(place.iter().any(|s| s.version == "3"), "{place:?}");
 

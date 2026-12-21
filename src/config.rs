@@ -71,7 +71,10 @@ impl Config {
         value: impl Into<String>,
     ) -> Result<Self, ConfigError> {
         let (key, value) = (key.into(), value.into());
-        if Config::new().with_unchecked(key.as_str(), value.as_str()).writable() {
+        if Config::new()
+            .with_unchecked(key.as_str(), value.as_str())
+            .writable()
+        {
             Ok(self.with_unchecked(key, value))
         } else {
             Err(ConfigError::Unwritable(format!("{key}={value}")))
@@ -81,7 +84,11 @@ impl Config {
     /// `with` without the check: for facts the crate has already read from a file or that the
     /// file writer will itself refuse.
     #[must_use]
-    pub(crate) fn with_unchecked(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
+    pub(crate) fn with_unchecked(
+        mut self,
+        key: impl Into<String>,
+        value: impl Into<String>,
+    ) -> Self {
         self.0.insert(key.into(), value.into());
         self
     }
@@ -151,7 +158,13 @@ mod tests {
 
     #[test]
     fn iter_yields_pairs_sorted_by_key() {
-        let c = Config::new().with("mode", "fast").unwrap().with("arch", "x86_64").unwrap().with("os", "linux").unwrap();
+        let c = Config::new()
+            .with("mode", "fast")
+            .unwrap()
+            .with("arch", "x86_64")
+            .unwrap()
+            .with("os", "linux")
+            .unwrap();
         let got: Vec<(&str, &str)> = c.iter().collect();
         assert_eq!(
             got,
@@ -180,7 +193,11 @@ mod tests {
 
     #[test]
     fn a_key_is_yielded_once_with_its_latest_value() {
-        let c = Config::new().with("a", "1").unwrap().with("a", "2").unwrap();
+        let c = Config::new()
+            .with("a", "1")
+            .unwrap()
+            .with("a", "2")
+            .unwrap();
         assert_eq!(c.iter().collect::<Vec<_>>(), vec![("a", "2")]);
         assert_eq!(
             Config::parse("a=1;a=2"),
@@ -218,17 +235,32 @@ mod tests {
                 }
             }
         }
-        assert!(accepted == 8, "control: ordinary facts are accepted ({accepted})");
-        assert_eq!(Config::new().with("a", "x;y"), Err(ConfigError::Unwritable("a=x;y".into())));
-        assert_eq!(Config::new().with("", "x"), Err(ConfigError::Unwritable("=x".into())));
-        assert_eq!(Config::new().with("u", "x=1").unwrap().get("u"), Some("x=1"));
+        assert!(
+            accepted == 8,
+            "control: ordinary facts are accepted ({accepted})"
+        );
+        assert_eq!(
+            Config::new().with("a", "x;y"),
+            Err(ConfigError::Unwritable("a=x;y".into()))
+        );
+        assert_eq!(
+            Config::new().with("", "x"),
+            Err(ConfigError::Unwritable("=x".into()))
+        );
+        assert_eq!(
+            Config::new().with("u", "x=1").unwrap().get("u"),
+            Some("x=1")
+        );
     }
 
     #[test]
     fn an_unchecked_fact_is_still_not_writable() {
         let c = Config::new().with_unchecked("list", "a;b");
         assert!(!c.writable());
-        assert_eq!(Config::parse(&c.to_string()), Err(ConfigError::BadPair("b".into())));
+        assert_eq!(
+            Config::parse(&c.to_string()),
+            Err(ConfigError::BadPair("b".into()))
+        );
     }
 
     #[test]

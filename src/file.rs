@@ -471,7 +471,12 @@ mod tests {
                 assert!(parse(&text).is_err(), "{c:?} read back\n{text:?}");
             }
         }
-        let fine = write(&Matrix::from_rows(vec![row().config(Config::new().with("k", "a=b c").unwrap())]));
-        assert!(!fine.contains(UNWRITABLE), "control: a writable fact is not marked");
+        let fine = write(&Matrix::from_rows(vec![
+            row().config(Config::new().with("k", "a=b c").unwrap()),
+        ]));
+        assert!(
+            !fine.contains(UNWRITABLE),
+            "control: a writable fact is not marked"
+        );
     }
 }
