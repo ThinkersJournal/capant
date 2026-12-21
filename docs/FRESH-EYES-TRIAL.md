@@ -191,3 +191,19 @@ Code gaps: none new. The reader's need for `Report` printing is C11.
   4. a panicking probe gave a `no` row with `UNVERIFIED: probe panicked`, `resolve` said `unverified (probe panicked)`, the panic text went to stderr, exit 0, and `check` against a fresh run was ok;
   5. with max age 100 and now 1500 the state was `unverified (stale)` and the report listed the stale rows.
 - **README gaps it named:** the `Row` fields and `Resolved.state` being readable were not said (it used `write()` and `resolve(...).state`); the types `Reason::Other` and `State::No` take were guessed from prose; that `check` is ok after a probe panic (both sides unverified) could surprise; the 1970 `probed_at` dates when `now` is small look odd. The first two and the `check` point are now one added paragraph in the README (`Resolved` and `Row` fields, the panic row, the trial's `check` result); the types and the 1970 dates are left.
+
+## Trials nine to fifteen: main 0.1.40, README read-only readers (2026-12-21)
+
+Each reader was a new Sonnet subagent that may open only the README in its work folder; the crate is a path dependency on a `git archive` of this repo's head at that time (the unpublished 0.1.40 source). Each ran its five tasks through ONE build-slot ticket, built with python, never `bash -c`. The lane read the build log for trial 10 and 11 (exit 0 for the build and the five runs); for the others the pass lines below are the agent's report. Every trial after the eighth ended with README fixes and a check on the fixed head (`cargo test --doc` and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`, one ticket): 8 doctests then 9, exit 0 both.
+
+| Trial | README head | Result | Gaps named, and what was done |
+|---|---|---|---|
+| 9 (regression, not a reader) | `c7adf06` | the five trial-7 programs built and exited 0 | none: old tasks, new source |
+| 10 (the eighth above) | `c7adf06` | 5 of 5 | row fields, `check` after a panic: paragraph added |
+| 11 | `afb9f10` | 5 of 5, no compile error | `Matrix::rows()`, empty cell, `Resolved` fields: added |
+| 12 | `088b6ee` | 5 of 5 | `subject`, `Evidence.probed_at`, `Debug`, `is_ok`: every `Row` and `Evidence` field named |
+| 13 | `53ab6b4` | 5 of 5, no compile error from a guess | `write` and `time::format` types, `Provider: Clone`, `resolve`'s arguments, in-memory against file encoding of a panic: added |
+| 14 | `971fcb1` | 5 of 5 | no way to read a `Config`, stale line shape: `Config` block (compile-checked), line shape added |
+| 15 | `09b4840` | 5 of 5, no compile error | no way to list a `Config`'s keys (a crate gap: README now says to split `to_string()`), chained builders: added; `Prober` bounds and `warnings` being a `Vec` left |
+
+Limit: seven readers, one pass each, the same author fixing what they named; "no gap" was never returned, and the last gaps are inferences that compiled. The README text is richer, but this is evidence of fewer guesses, not of a clean reader.
