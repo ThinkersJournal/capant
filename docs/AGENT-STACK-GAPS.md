@@ -115,3 +115,18 @@ Read at agent-loop `origin/main` 9b82f7a (#51 merged), `docs/BUDGET-GOVERNOR.md`
 
 ### Closure of points 2, 3 and 5 (2026-11-24)
 Re-read `docs/BUDGET-GOVERNOR.md` at agent-loop `origin/main` 9b82f7a (`git show`, not a working tree). Point 2 is answered (lines 40-42: token fields are `Option`, `None` is unknown not 0; cache read/write counts are not modelled and a cache-aware cap is deferred, which accepts the over-count). Point 3 is answered (lines 43-44: overshoot is one turn plus that turn's tool batch, "a ceiling with that slack, not a hard limit"). Point 5 is only half answered: line 73 concedes the "no subscribe/topic" blocker is stale but says "not re-read here" and does not name the narrower one, so it stays open as an edit: the fleet-cap blocker is no non-lane publisher and no typed event for a G `cost` report (see `SCOPING-SYNAPSE-EVENTS.md`). Not run; nothing in the note is built. Net: points 1-4 closed, point 5 open as one edit to agent-loop's section 5.
+
+## Capabilities with no built or partial link (read 2026-12-20, graph at portfolio-history `0cd8f0b`)
+
+From `tools/coverage_check.py` (35 links; 33 of the 41 capability ids have one; all cited paths exist). The turn loop (`agent-loop`) left this list the same day: agent-loop is a project with a `Driver`, and its row is `partial` at `bbd369a` (`src/driver.rs`; the turn loop and tool dispatch exist, no sub-agent code in `src`; PM ruling relayed by pm-ants). "Plausible provider" is only what the graph's own text says; nothing here was read in the provider's repo.
+
+| id | name | state and who | ruling (PM, relayed 2026-12-20) |
+|---|---|---|---|
+| eval-harness | Eval harness with published, Verify-scored evaluations | no row | stays unrowed: CireSnave 2026-11-01 "not ready" |
+| token-tools | Token counting, budgeting, streaming detokenizing, special-token guarding, tokenizer fingerprints | tokenant, `planned` | planned is the honest state; no lane woken |
+| wait-supervision | Waits that cannot be forgotten: lane wake-ups and supervisor callbacks | agentlife, `planned`; needs `agent-lifecycle` | planned is the honest state; no lane woken |
+| expose-program | Expose any program on the Internet | surfaceant (`none`: a placeholder, spikes only); needs `host-serve` (webhostant and webservant, partial) | waits on `host-serve`; no action |
+| harness-adapter | One outward face any harness shows: identity, inbox, activity, soft-stop, cost | no project in the graph | outside |
+| context-window | Fill and compact the context window | claimed by claude-code only | outside |
+| tool-host | Tool host inside a harness (MCP client, native tools) | claimed by claude-code only; the PM's gap note says outside Claude Code there is none | outside |
+| session-store | Durable transcript, resume, memory | claimed by claude-code only | outside |

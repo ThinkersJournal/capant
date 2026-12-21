@@ -2,3 +2,4 @@
 Cargo.lock.bak
 *.log
 HANDOFF.md
+__pycache__/

@@ -173,6 +173,8 @@ In a checkout of the repository (https://github.com/ThinkersJournal/capant; the 
 
 `docs/CI-CHECK.md` turns this into a runnable CI check with its GitHub Actions workflow; `docs/DESIGN.md` has the file format and the reasoning.
 
+In the repository only (not in the crate): `tools/coverage_check.py` reads a capability graph and tests that every file a built or partial row cites still exists at the commit the row names and at `origin/main`; `python -m unittest discover -s tools` runs its tests, which include a graph with one dead path that must fail.
+
 Status: early release (0.1.x); the API may still change before 1.0. The newest version on crates.io may be older than this README: the first example works on every 0.1.x release, and the items marked with a version above need that version or later. See `ROADMAP.md`.
 
 Part of the ant family of shared building blocks. Licensed under MIT OR Apache-2.0.
