@@ -66,7 +66,7 @@ assert_eq!(matrix.rows()[0].subject.to_string(), "kv.get");
 assert_eq!(matrix.rows()[0].evidence.probed_at, None);
 ```
 
-A `Config` (the facts a row holds under, such as `mode=fast`) is built with `Config::new().with("mode", "fast")`; read it with `get("mode")`, which returns an `Option<&str>`, and `is_empty()`; it prints sorted by key as `key=value` pairs joined by `;`. `iter()` lists the facts as `(key, value)` pairs of `&str`, in that same sorted order, each key once (`with` replaces a value, and `parse` rejects a repeated key); an empty config yields nothing. A value may contain `=`, but a `;` in a value does not read back from the `key=value;key=value` text. `CapabilityId` and `Config` both implement `Display`, so `to_string()` works on them. The builders chain by value: `Row::capability(..)` returns a `Row`, and `.config(Config)` and `.evidence(Evidence)` each take it and return it, as `Evidence::probe(..).at(secs)` does:
+A `Config` (the facts a row holds under, such as `mode=fast`) is built with `Config::new().with("mode", "fast")`; read it with `get("mode")`, which returns an `Option<&str>`, and `is_empty()`; it prints sorted by key as `key=value` pairs joined by `;`. `iter()` lists the facts as `(key, value)` pairs of `&str`, in that same sorted order, each key once (`with` replaces a value, and `parse` rejects a repeated key); an empty config yields nothing. A value may contain `=`, but a `;`, tab or line break in a value, or a key that is empty or holds `=`, `;`, a tab or a line break, does not read back from the `key=value;key=value` text: `with` does not check, so use `try_with(key, value)`, which returns `Err(ConfigError::Unwritable(..))` for such a fact, and every config built with `new` and `try_with` reads back as itself through `Config::parse`. `CapabilityId` and `Config` both implement `Display`, so `to_string()` works on them. The builders chain by value: `Row::capability(..)` returns a `Row`, and `.config(Config)` and `.evidence(Evidence)` each take it and return it, as `Evidence::probe(..).at(secs)` does:
 
 ```rust
 use capant::*;
@@ -79,6 +79,8 @@ assert_eq!(config.to_string(), "arch=x86_64;mode=fast");
 let pairs: Vec<(&str, &str)> = config.iter().collect();
 assert_eq!(pairs, vec![("arch", "x86_64"), ("mode", "fast")]);
 assert_eq!(Config::new().iter().count(), 0);
+assert!(Config::new().try_with("list", "a;b").is_err());
+assert_eq!(Config::parse(&config.to_string()), Ok(config.clone()));
 ```
 
 In a written file a column such as `probed_at` is present when any row has a value for it, and a row without one has an empty cell there.

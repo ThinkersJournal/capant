@@ -10,6 +10,9 @@ use std::fmt;
 pub enum ConfigError {
     /// A piece that is not `key=value` with a non-empty key.
     BadPair(String),
+    /// A key or value given to [`Config::try_with`] that the `k=v;k=v` text could not read back:
+    /// an empty key, a key holding `=`, or a key or value holding `;`, a tab or a line break.
+    Unwritable(String),
     /// A key given twice.
     DuplicateKey(String),
 }
@@ -18,6 +21,7 @@ impl fmt::Display for ConfigError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ConfigError::BadPair(p) => write!(f, "config piece {p:?} is not key=value"),
+            ConfigError::Unwritable(p) => write!(f, "config fact {p:?} cannot be written as key=value text"),
             ConfigError::DuplicateKey(k) => write!(f, "config key {k:?} appears twice"),
         }
     }
@@ -59,6 +63,24 @@ impl Config {
     pub fn with(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
         self.0.insert(key.into(), value.into());
         self
+    }
+
+    /// Like [`with`](Config::with), but refuses a fact that [`Display`](fmt::Display) could write
+    /// and [`parse`](Config::parse) could not read back: an empty key, a key holding `=`, or a key
+    /// or value holding `;`, a tab or a line break. A config built only with `new` and `try_with`
+    /// satisfies `Config::parse(&c.to_string()) == Ok(c)`; `with` does not check, and the file
+    /// writer reports such a config as `!unwritable` instead.
+    pub fn try_with(
+        self,
+        key: impl Into<String>,
+        value: impl Into<String>,
+    ) -> Result<Self, ConfigError> {
+        let (key, value) = (key.into(), value.into());
+        if Config::new().with(key.as_str(), value.as_str()).writable() {
+            Ok(self.with(key, value))
+        } else {
+            Err(ConfigError::Unwritable(format!("{key}={value}")))
+        }
     }
 
     /// This config without `key`.
@@ -163,6 +185,40 @@ mod tests {
         assert_eq!(semi.iter().collect::<Vec<_>>(), vec![("list", "a;b")]);
         assert_eq!(Config::parse(&semi.to_string()), Err(ConfigError::BadPair("b".into())));
         assert!(!semi.writable());
+    }
+
+    #[test]
+    fn try_with_never_builds_a_config_that_cannot_be_read_back() {
+        let keys = ["", "a", "a=b", "a;b", "a\tb", "a\nb", "k"];
+        let values = ["", "x", "x=1", "x;y", "x\ty", "x\ny", "x\ry", "=", ";"];
+        let mut accepted = 0;
+        for k in keys {
+            for v in values {
+                let base = Config::new().try_with("base", "1").unwrap();
+                match base.try_with(k, v) {
+                    Ok(c) => {
+                        accepted += 1;
+                        assert_eq!(Config::parse(&c.to_string()), Ok(c.clone()), "{k:?}={v:?}");
+                    }
+                    Err(_) => assert!(
+                        k.is_empty()
+                            || k.contains(['=', ';', '\t', '\n', '\r'])
+                            || v.contains([';', '\t', '\n', '\r']),
+                        "{k:?}={v:?} refused for no reason"
+                    ),
+                }
+            }
+        }
+        assert!(accepted == 8, "control: ordinary facts are accepted ({accepted})");
+        assert_eq!(
+            Config::new().try_with("a", "x;y"),
+            Err(ConfigError::Unwritable("a=x;y".into()))
+        );
+        assert_eq!(
+            Config::new().try_with("", "x"),
+            Err(ConfigError::Unwritable("=x".into()))
+        );
+        assert_eq!(Config::new().try_with("u", "x=1").unwrap().get("u"), Some("x=1"));
     }
 
     #[test]
