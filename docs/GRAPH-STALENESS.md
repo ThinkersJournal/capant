@@ -30,3 +30,17 @@ Existence and the named facts only; nothing built or run.
 - **auth-framework auth** (`e1700d66`): `src/auth.rs`, `src/api/mfa.rs`, `src/protocols/paseto.rs`, `PROTOCOLS.md` and `src/server/oidc` exist. The row says 135 files under `tests/`; `git ls-tree -r` lists 171 now. Verdict: held, one count drifted.
 
 The rest of the table is a to-do list for the next words check, not a result: those rows have not been re-read.
+
+## Second batch re-read (2026-12-21; five more of the moved rows)
+
+Against freshly fetched `origin/main`: lightbulb `5788491`, agentlife `2ad94aa`, webhostant `3520251`, releaseant `8960cfb`. Existence and named facts only; nothing built or run.
+
+| Row | Result |
+|---|---|
+| lightbulb serve-openai-api | Held. The route `"/v1/chat/completions"` is at `src/api/openai/mod.rs:28` (row says `:21`); `chat.rs`, `completions.rs`, `models.rs` and both named test files exist; README line 12 still says "not released and the API is not stable". |
+| lightbulb rank-signals | Held. `VotingAggregator` is re-exported at `src/cache/mod.rs:29` (row says `:27`); the grep for veto, tie-break and force in `eviction_policy.rs` still finds nothing. |
+| agentlife agent-lifecycle | Held. All five `lane-restart` source files and `tests/cli_basics.rs` exist; `lib.rs:3` still says "Restarts a Claude Code lane session"; the README still says "Status: skeleton", so the row's "stale" remark is still accurate. |
+| webhostant host-serve | Held in words (README line 4 still says the real-account tests have not run on the current code; the three source files exist). The test counts differ: the row says conformance 11, host 7, cloudflare 14; `git grep -c '#[test]'` now gives 21, 16 and 28. The row's counting method is not recorded, so only the direction (more tests) is a finding. |
+| releaseant release-publish | Held. `plan.rs`, `pipeline.rs`, `ledger.rs` (header: "append-only JSON Lines ledger"), `tag.rs` ("annotated `v<version>`") and `yank.rs` exist, as do `tests/package_table.rs` and `tests/tag_cli.rs`. |
+
+Corrected rows: none. Drifted: 3 line numbers (lightbulb two, one earlier noted in ROADMAP C53) and one count set (webhostant). Rows not yet re-read from the moved list: secretant secrets, alarmant alert-human (re-read 2026-12-20 for its text), coderipper static-analysis, overmind route-models, mlmf model-files, persistant durable-storage.
