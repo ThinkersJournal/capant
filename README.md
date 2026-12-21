@@ -50,7 +50,21 @@ let fresh = Row::capability(id("kv.get"), "fs", "1", State::Yes).evidence(probe(
 assert_eq!(state(fresh, 2_000), "yes");
 ```
 
-`resolve` returns a `Resolved` whose public fields include `state` (and `inherited`, `evidence`, `elsewhere`); a `Row` has public fields too (`backend`, `version`, `config`, `state`, `evidence`, `note`, `metadata`), so a row can be read directly. A probe that panics leaves a `no` row with the reason `UNVERIFIED: probe panicked` (its panic message still prints to stderr); in a trial, `check` of that file against a fresh run that panicked the same way returned ok, since both sides were unverified.
+`resolve` returns a `Resolved` whose public fields are `state`, `inherited`, `evidence` and `elsewhere` (the struct is `#[non_exhaustive]`, so more may be added); a `Row` has public fields too (`backend`, `version`, `config`, `state`, `evidence`, `note`, `metadata`), so a row can be read directly. A probe that panics leaves a `no` row with the reason `UNVERIFIED: probe panicked` (its panic message still prints to stderr); in a trial, `check` of that file against a fresh run that panicked the same way returned ok, since both sides were unverified.
+
+To read rows back, `Matrix::rows()` returns `&[Row]`, and each `Row` field is public:
+
+```rust
+use capant::*;
+
+let id = CapabilityId::new("kv.get").unwrap();
+let matrix = Matrix::from_rows(vec![Row::capability(id, "mem", "1", State::Yes)]);
+assert_eq!(matrix.rows().len(), 1);
+assert_eq!(matrix.rows()[0].backend, "mem");
+assert_eq!(matrix.rows()[0].state, State::Yes);
+```
+
+In a written file a column such as `probed_at` is present when any row has a value for it, and a row without one has an empty cell there.
 
 A state is `State::Yes`, `State::No(Reason)` or `State::Unverified(Why)`. A `Reason` is `Missing`, `Wrong` or `Other(String)` (any free text), so a hand-written "no" is `State::No(Reason::Missing)` or `State::No(Reason::Other("timed out".to_string()))`, and it prints as `no (missing)` or `no (timed out)`:
 
