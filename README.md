@@ -66,7 +66,7 @@ assert_eq!(matrix.rows()[0].subject.to_string(), "kv.get");
 assert_eq!(matrix.rows()[0].evidence.probed_at, None);
 ```
 
-A `Config` (the facts a row holds under, such as `mode=fast`) is built with `Config::new().with("mode", "fast")`; read it with `get("mode")`, which returns an `Option<&str>`, and `is_empty()`; it prints sorted by key as `key=value` pairs joined by `;`. `CapabilityId` and `Config` both implement `Display`, so `to_string()` works on them:
+A `Config` (the facts a row holds under, such as `mode=fast`) is built with `Config::new().with("mode", "fast")`; read it with `get("mode")`, which returns an `Option<&str>`, and `is_empty()`; it prints sorted by key as `key=value` pairs joined by `;`. There is no method that lists the keys: to list them, split `config.to_string()` on `;`, then each piece on its first `=`. `CapabilityId` and `Config` both implement `Display`, so `to_string()` works on them. The builders chain by value: `Row::capability(..)` returns a `Row`, and `.config(Config)` and `.evidence(Evidence)` each take it and return it, as `Evidence::probe(..).at(secs)` does:
 
 ```rust
 use capant::*;
