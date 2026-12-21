@@ -19,7 +19,7 @@ Read 2026-12-21 from `C:\Projects\CAPABILITY-GRAPH.json` (portfolio-history `5c5
 | lightbulb | rank-signals | `7f58f49` | 1 | 114 |
 | mlmf | model-files | `b022fb6` | 1 | 55 |
 | persistant | durable-storage | `e92491b` | 1 | 145 |
-| 14 other links | | | 0 | 0 to 220 |
+| 16 other links | | | 0 | 0 to 220 |
 
 ## Three of the rows with the most movement, re-read against `origin/main` today
 
