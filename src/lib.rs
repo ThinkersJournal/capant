@@ -31,6 +31,10 @@
 #[doc = include_str!("../README.md")]
 struct ReadmeDoctests;
 
+#[cfg(doctest)]
+#[doc = include_str!("../docs/REFERENCE.md")]
+struct ReferenceDoctests;
+
 mod config;
 mod engine;
 mod file;
