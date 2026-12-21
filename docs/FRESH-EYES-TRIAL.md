@@ -179,3 +179,15 @@ Code gaps: none new. The reader's need for `Report` printing is C11.
   4. Panicking probe: row `no UNVERIFIED: probe panicked`, other capabilities still probed; check says `kv.boom [unverified (probe panicked)]`. The panic message still prints to stderr, which the README does not mention.
   5. Stale rows (`max_age` 3600, 7200 s gap): `ok=false`, `report.stale=["kv.get on mem"]`, resolve state `unverified (stale)`.
 - **README gaps it named (minor, none blocking):** the `explain()` line format is unspecified (it guessed); that `Row::config` takes a `Config` is only implied; `generate` adds a `probed_at` column when rows are probed; no minimum Rust version is stated (edition 2024 default worked). Follow-ups for the README, not done here.
+
+## Eighth trial: main 0.1.40 from a git archive (2026-12-21), all five tasks pass
+
+- **Who and setup:** a new Sonnet subagent, README only (the text at `origin/main` `c7adf069`, 14184 bytes, alone in a work folder; the crate was a path dependency on a `git archive` of that commit, so it is the unpublished 0.1.40 source, not the registry crate). It was told to open nothing else about capant; it reports it opened the README, `Cargo.toml` and a directory listing. Not independently checked.
+- **Build-slot wait:** one ticket (`python run_all.py`, queued after a local `--check`), "got one of 4 build slots after 1567 s", then `cargo build --bins` in 27.99 s. The lane read `run_all.log` itself: the build and the five `cargo run` steps all show exit code 0.
+- **Compile errors: none.** All five tasks passed on the first ticket (the run log is the lane's read; the per-task sentences are the agent's report):
+  1. the README's five examples ran with their asserts holding;
+  2. a hand-built alpha/beta/gamma matrix with a config row wrote, parsed back with 0 warnings, and re-wrote identically;
+  3. a two-capability need was satisfied by alpha only, with beta `kv.ttl [no (missing)]` and gamma `kv.get [unverified (no evidence)] kv.ttl [unverified (no row)]`;
+  4. a panicking probe gave a `no` row with `UNVERIFIED: probe panicked`, `resolve` said `unverified (probe panicked)`, the panic text went to stderr, exit 0, and `check` against a fresh run was ok;
+  5. with max age 100 and now 1500 the state was `unverified (stale)` and the report listed the stale rows.
+- **README gaps it named:** the `Row` fields and `Resolved.state` being readable were not said (it used `write()` and `resolve(...).state`); the types `Reason::Other` and `State::No` take were guessed from prose; that `check` is ok after a probe panic (both sides unverified) could surprise; the 1970 `probed_at` dates when `now` is small look odd. The first two and the `check` point are now one added paragraph in the README (`Resolved` and `Row` fields, the panic row, the trial's `check` result); the types and the 1970 dates are left.

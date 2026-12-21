@@ -50,6 +50,8 @@ let fresh = Row::capability(id("kv.get"), "fs", "1", State::Yes).evidence(probe(
 assert_eq!(state(fresh, 2_000), "yes");
 ```
 
+`resolve` returns a `Resolved` whose public fields include `state` (and `inherited`, `evidence`, `elsewhere`); a `Row` has public fields too (`backend`, `version`, `config`, `state`, `evidence`, `note`, `metadata`), so a row can be read directly. A probe that panics leaves a `no` row with the reason `UNVERIFIED: probe panicked` (its panic message still prints to stderr); in a trial, `check` of that file against a fresh run that panicked the same way returned ok, since both sides were unverified.
+
 Needs come in two kinds. `Need::new(required)` must all be `yes`; `.prefer(preferred)` only orders the providers that qualify, most important first, and never excludes one. `satisfying()` lists the qualifying providers best first, and `check(name)` explains a rejected one:
 
 ```rust
