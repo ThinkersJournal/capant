@@ -57,3 +57,18 @@ Against freshly fetched `origin/main`: overmind `42e3d96`, mlmf `c3304e2`, persi
 | coderipper static-analysis | Held in words; two drifts. `pub trait Check` is at `src/check.rs:195` and `src/checks/` exists; the CI step `coderipper fast --deny medium` is at `.github/workflows/ci.yml:74` (row `:57-63`); files under `tests/` are now 73 (row 64). |
 
 Across the three batches (14 of the 16 moved rows; secretant secrets and alarmant were re-read on 2026-12-20 for their text): 1 row corrected, the rest held with drifted line numbers or counts.
+
+## The three links with no commit named, and the graph range f93483a..5c537a5 (2026-12-21)
+
+**pm-tools (merge-gate, work-dispatch, observability).** `C:/Projects/tools` is not a git tree, but the bare repo `C:\Projects\.portfolio-history.git` snapshots it (`git ls-files tools/gm.sh` lists the file there). So each row can be dated by that file's last snapshot commit, read with `git --git-dir=C:/Projects/.portfolio-history.git log -1 -- tools/<file>`. The rows were read 2026-11-01 without a ref.
+
+| File (row) | Snapshot commits touching it | Last one | Against the 2026-11-01 read |
+|---|---|---|---|
+| `tools/gm.sh` (merge-gate) | 9 | `d070a98`, 2026-12-02 | moved after the read |
+| `tools/announce-receipt.sh` (merge-gate) | 2 | `34043c5`, 2026-11-01 | at the read |
+| `tools/lane-queue.py` (work-dispatch) | 5 | `640fce2`, 2026-10-31 | unchanged since before the read |
+| `tools/lane-pulse.sh` (observability) | 7 | `0bcd76a`, 2026-11-12 | moved after the read |
+
+Words re-read against the working copy today (the snapshot is a copy of the same files): `gm.sh` still takes a lock so one gate runs at a time (line 3, 7), refuses a base other than main (line 17), has the version-line precheck (line 22) and the known-red advisory handling (line 19-20); `lane-queue.py` header still lists GATE, LANE, RUN and IDLE; `lane-pulse.sh` header still describes silence only and a grep for cost, token and spend finds nothing. All three held; the graph rows can now cite these snapshot commits as their ref.
+
+**Graph range `f93483a..5c537a5`.** The range holds 1 commit (5c537a5), not 5; it changed fuel sampling and run-model text only, rows read at `6eae1a397` (ROADMAP C53 to C56). Since `5c537a5` the only graph commit is `36c62f5` (overmind, above). No other row is touched.
