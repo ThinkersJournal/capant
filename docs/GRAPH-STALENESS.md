@@ -29,9 +29,9 @@ Existence and the named facts only; nothing built or run.
 - **synapse agent-messaging, tool-providers, agent-identity-roles** (`f9e9a62d`): `Mailbox::ack` is at `src/mailbox.rs:1343` (row `:993`); `src/delivery_ack.rs`, `tests/mailbox.rs`, `tests/mailbox_crash.rs`, `crates/synapsed/tests/api.rs`, `src/roles.rs` (header still describes an increasing epoch and `Superseded`, as the row says: a pass), `crates/synapsed/tests/roles_admin.rs` and `crates/synapse-mcp-server/tests/adapter.rs` all exist. Verdict: held, one line number drifted.
 - **auth-framework auth** (`e1700d66`): `src/auth.rs`, `src/api/mfa.rs`, `src/protocols/paseto.rs`, `PROTOCOLS.md` and `src/server/oidc` exist. The row says 135 files under `tests/`; `git ls-tree -r` lists 171 now. Verdict: held, one count drifted.
 
-(Status at the end of the page: all 16 moved rows have since been re-read, 14 on 2026-12-21 in the three batches below and 2 on 2026-12-20; this section was written first.)
+(Status at the end of the page, counting LINKS, not table rows: 16 links have a changed cited file since their ref, shown as MOVED by `tools/moved_refs.py` when its file count is above 0. All 16 have been re-read: 5 in the section above, 5 in the second batch and 4 in the third batch (14, on 2026-12-21), and 2 on 2026-12-20, namely secretant `secrets` and alarmant `alert-human`, whose results are in this repo's `ROADMAP.md` rows C47 and C51 and in the graph rows' own text. This section was written first.)
 
-## Second batch re-read (2026-12-21; five more of the moved rows)
+## Second batch re-read (2026-12-21; five more moved links)
 
 Against freshly fetched `origin/main`: lightbulb `5788491`, agentlife `2ad94aa`, webhostant `3520251`, releaseant `8960cfb`. Existence and named facts only; nothing built or run.
 
@@ -45,7 +45,7 @@ Against freshly fetched `origin/main`: lightbulb `5788491`, agentlife `2ad94aa`,
 
 Corrected rows: none. Drifted: 2 line numbers (lightbulb, both rows; the `:28` one was already noted in this repo's `ROADMAP.md` row C53) and one count set (webhostant). All 16 moved rows are now read; the full count is in the last line of the third batch.
 
-## Third batch re-read (2026-12-21; the last four moved rows; secretant secrets was re-read 2026-12-20)
+## Third batch re-read (2026-12-21; four more moved links)
 
 Against freshly fetched `origin/main`: overmind `42e3d96`, mlmf `c3304e2`, persistant `fe043b0`, coderipper `f6e157c7`. Existence and named facts only; nothing built or run.
 
@@ -56,7 +56,7 @@ Against freshly fetched `origin/main`: overmind `42e3d96`, mlmf `c3304e2`, persi
 | persistant durable-storage | Held. `choose()` is at `crates/persistant-core/src/choose.rs:221`; the three backend `choose.rs` files and `tests/capabilities.rs` exist. |
 | coderipper static-analysis | Held in words; two drifts. `pub trait Check` is at `src/check.rs:195` and `src/checks/` exists; the CI step `coderipper fast --deny medium` is at `.github/workflows/ci.yml:74` (row `:57-63`); files under `tests/` are now 73 (row 64). |
 
-Across the three batches (14 of the 16 moved rows; secretant secrets and alarmant were re-read on 2026-12-20 for their text): 1 row corrected, the rest held with drifted line numbers or counts.
+Across the three sections (14 links re-read on 2026-12-21; the other 2 moved links, secretant `secrets` and alarmant `alert-human`, were re-read on 2026-12-20, so none is left): 1 link corrected (overmind), the rest held with drifted line numbers or counts.
 
 ## The three links with no commit named (four files), and the graph range f93483a..5c537a5 (2026-12-21)
 
@@ -69,7 +69,7 @@ Across the three batches (14 of the 16 moved rows; secretant secrets and alarman
 | `tools/lane-queue.py` (work-dispatch) | 5 | `640fce2`, 2026-10-31 | unchanged since before the read |
 | `tools/lane-pulse.sh` (observability) | 7 | `0bcd76a`, 2026-11-12 | moved after the read |
 
-Words re-read against the working copy today (the snapshot is a copy of the same files): `gm.sh` still takes a lock so one gate runs at a time (line 3, 7), refuses a base other than main (line 17), has the version-line precheck (line 22) and the known-red advisory handling (line 19-20); `lane-queue.py` header still lists GATE, LANE, RUN and IDLE; `lane-pulse.sh` header still describes silence only and a grep for cost, token and spend finds nothing. All three held; the three graph rows now cite these snapshot commits (portfolio-history `2b334b6`).
+Words re-read against the working copy today (the snapshot is a copy of the same files): `gm.sh` still takes a lock so one gate runs at a time (line 3, 7), refuses a base other than main (line 17), has the version-line precheck (line 22) and the known-red advisory handling (line 19-20); `lane-queue.py` header still lists GATE, LANE, RUN and IDLE; `lane-pulse.sh` header still describes silence only and a grep for cost, token and spend finds nothing. All three held; the three graph rows now cite these snapshot commits (portfolio-history `2b334b6`): merge-gate cites `gm.sh` at `d070a98` and `announce-receipt.sh` at `34043c5`, work-dispatch cites `lane-queue.py` at `640fce2`, observability cites `lane-pulse.sh` at `0bcd76a`.
 
 **Graph range `f93483a..5c537a5`.** The range holds 1 commit (5c537a5), not 5; it changed fuel sampling and run-model text only, rows read at `6eae1a397` (this repo's `ROADMAP.md` rows C53 to C56, the words check on the fuel rows). Since `5c537a5` the only graph commit is `36c62f5` (overmind, above). No other row is touched.
 
