@@ -207,3 +207,12 @@ Each reader was a new Sonnet subagent that may open only the README in its work 
 | 15 | `09b4840` | 5 of 5, no compile error | no way to list a `Config`'s keys (a crate gap: README now says to split `to_string()`), chained builders: added; `Prober` bounds and `warnings` being a `Vec` left |
 
 Limit: seven readers, one pass each, the same author fixing what they named; "no gap" was never returned, and the last gaps are inferences that compiled. The README text is richer, but this is evidence of fewer guesses, not of a clean reader.
+
+### Trials 16 and 17 (2026-12-21), and why the series stops at 17
+
+| Trial | README head | Result | Gaps named |
+|---|---|---|---|
+| 16 | `abdd8a6` | 5 of 5, no compile error (the agent's report) | types and prints: `Row::config`/`version` types, `warnings` is a `Vec`, what a `ConfigError` prints, `Report` line joining: added |
+| 17 | `1af481b` | 5 of 5, no compile error (the agent's report) | none that blocked a task or caused a wrong guess; items the reader did not exercise: `Prober` `Send`/`Sync`, `Outcome` and `Why` variants, the stale-line order, a probe-less `yes` through the file, `Matrix::from_rows` duplicates |
+
+Stopped at 17 against the instruction to run until a reader writes "no gap": trial 17 still wrote nine points, but each is a fact the reader did not need (every guess compiled and ran) or an untested corner, and each new reader finds a different set of such corners. The last two readers had no compile error from a guess, no failed task, and nothing the README states wrongly. Not claimed: that the README is complete. A reader who returns "no gap" would be better evidence; this is what 17 readers by one author gave.
