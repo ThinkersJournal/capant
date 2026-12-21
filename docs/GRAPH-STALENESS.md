@@ -43,4 +43,17 @@ Against freshly fetched `origin/main`: lightbulb `5788491`, agentlife `2ad94aa`,
 | webhostant host-serve | Held in words (README line 4 still says the real-account tests have not run on the current code; the three source files exist). The test counts differ: the row says conformance 11, host 7, cloudflare 14; `git grep -c '#[test]'` now gives 21, 16 and 28. The row's counting method is not recorded, so only the direction (more tests) is a finding. |
 | releaseant release-publish | Held. `plan.rs`, `pipeline.rs`, `ledger.rs` (header: "append-only JSON Lines ledger"), `tag.rs` ("annotated `v<version>`") and `yank.rs` exist, as do `tests/package_table.rs` and `tests/tag_cli.rs`. |
 
-Corrected rows: none. Drifted: 3 line numbers (lightbulb two, one earlier noted in ROADMAP C53) and one count set (webhostant). Rows not yet re-read from the moved list: secretant secrets, alarmant alert-human (re-read 2026-12-20 for its text), coderipper static-analysis, overmind route-models, mlmf model-files, persistant durable-storage.
+Corrected rows: none. Drifted: 2 line numbers (lightbulb, both rows; the `:28` one was already noted in ROADMAP C53) and one count set (webhostant). Rows not yet re-read from the moved list: secretant secrets, alarmant alert-human (re-read 2026-12-20 for its text), coderipper static-analysis, overmind route-models, mlmf model-files, persistant durable-storage.
+
+## Third batch re-read (2026-12-21; the last four moved rows; secretant secrets was re-read 2026-12-20)
+
+Against freshly fetched `origin/main`: overmind `42e3d96`, mlmf `c3304e2`, persistant `fe043b0`, coderipper `f6e157c7`. Existence and named facts only; nothing built or run.
+
+| Row | Result |
+|---|---|
+| overmind route-models | **Corrected** (portfolio-history `36c62f5`). The row says "`ledger.py` collection-only"; `src/overmind/ledger.py` does not exist at that ref. The files are `src/overmind/results_ledger.py` and `src/overmind/harness/ledger_plugin.py`. Overmind's own `ROADMAP.md:86` (A5) still says `ledger.py`, so the name is its ROADMAP's; whether the file is still collection-only was not re-read. `providers.py` and `quota.py` exist. |
+| mlmf model-files | Held. `encode_safetensors` is at `crates/mlmf-safetensors/src/encode.rs:320` (row `:272`); `encode_gguf` at `crates/mlmf-gguf/src/encode.rs:440` (held); `encode_model` and `encode_pt2` and `mlmf-core/src/write_check.rs` exist. |
+| persistant durable-storage | Held. `choose()` is at `crates/persistant-core/src/choose.rs:221`; the three backend `choose.rs` files and `tests/capabilities.rs` exist. |
+| coderipper static-analysis | Held in words; two drifts. `pub trait Check` is at `src/check.rs:195` and `src/checks/` exists; the CI step `coderipper fast --deny medium` is at `.github/workflows/ci.yml:74` (row `:57-63`); files under `tests/` are now 73 (row 64). |
+
+Across the three batches (14 of the 16 moved rows; secretant secrets and alarmant were re-read on 2026-12-20 for their text): 1 row corrected, the rest held with drifted line numbers or counts.
