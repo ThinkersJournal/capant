@@ -55,7 +55,8 @@ Grouping the rows above by the owner named in the row. A piece with no named own
 - **Unverified or unrun, not a missing feature:** webhostant, alarmant, sageant (read from file names and README only).
 - **Narrower by design:** auditant (the audit half, not allow or deny), editant (Markdown notes only).
 - **Narrower than the capability's name:** synapse tool-providers (messaging), agentlife agent-lifecycle (Claude only), lightbulb rank-signals (eviction only), pm-tools observability (no cost view).
-- **No roadmap row anywhere:** agent-loop sub-agents (owner: the agent-loop lane, sent the row task) and agentlife any-agent (owner: none while the lane is not running).
+- **A roadmap row exists, blocked on the PM's read:** agent-loop sub-agents (S1 to S4 at `93d03f4`).
+- **No roadmap row anywhere:** agentlife any-agent (owner: none while the lane is not running).
 - **None named, tests absent:** the three pm-tools rows (no tests in tools/tests for any of them).
 
 The counts above are of rows read from the graph at the time, by hand; they are a grouping, not a measurement of the projects.
@@ -75,7 +76,7 @@ Placed after a second read (2026-12-20 19:56Z):
 
 | Project | Piece | Result | Ref |
 |---|---|---|---|
-| agent-loop | sub-agents | no row (pm-ants sent the agent-loop lane the row task 2026-12-20): `git grep -i -E 'sub.?agent|multi.agent|spawn'` over `ROADMAP.md`, `README.md` and `docs` finds only workspace rows W3 to W9 (`ROADMAP.md:29` to `:35`, AntSpawn sandbox client), none about sub-agents. The gap has no roadmap row to take; it needs one from the agent-loop lane | `bbd369a` |
+| agent-loop | sub-agents | rows exist since 2026-12-20 (re-read 2026-12-21): `ROADMAP.md` S1 (design text `docs/SUBAGENTS.md`, "blocker for code: that read", the PM's), S2 (`SubAgentTool` and `Driver::add_spent`, open, blocked on S1), S4 (concurrent tool calls, open). Still no sub-agent code in `src` (grep, control: `docs/SUBAGENTS.md` has 10 hits) | `93d03f4` |
 | agentlife | any agent, not Claude Code only | no row, lane not running (PM ruled no wakes, relayed by pm-ants 2026-12-20); graph row `agentlife` `agent-lifecycle` at `crates/lane-restart/src/launch.rs` says "Claude-only, not any agent": the same grep over `ROADMAP.md` and `README.md` finds O-rows for lane-restart upkeep (`ROADMAP.md:28`, `:41`, `:46`, `:47`) and a retired claude-peers note (`README.md:3`), none about other agents | `2ad94aa` |
 | pm-tools | merge-gate, work-dispatch, observability | tests: `tools/tests` holds only `test_capability_graph.py` and `test_gh_webhook_receiver.py` (the control: `ls` lists both); none for `gm.sh`, `announce-receipt.sh`, `lane-queue.py` or `lane-pulse.sh`, which all exist in `tools/` | not git |
 
