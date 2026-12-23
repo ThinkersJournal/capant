@@ -8,7 +8,7 @@ Every row below is a compile-checked `assert_eq!` (the crate runs this page as a
 |---|---|---|
 | `NoRow` | `no row` | `resolve` finds no row for this provider and capability |
 | `NoEvidence` | `no evidence` | a `yes` row names no probe, or a probe returned `Pass` without naming itself |
-| `Stale` | `stale` | a `yes` row is older than `Policy::max_age_secs`, or its tool version differs |
+| `Stale` | `stale` | a `yes` row is older than `Policy::max_age_secs`, or the tool version it recorded (`Evidence::tool_version`) differs from `Context::tool_versions[probe id]` (checked unless `Policy::require_tool_version_match` is `false`; a version recorded on one side only is not compared) |
 | `OtherEnvironment` | `other environment` | a `yes` row was probed where the context's environment does not hold, and is not inherited |
 | `NoControl` | `no control` | only when a probe returns it: its positive control failed |
 | `NotSetUp` | `not set up` | `generate` could not reach the provider and has no whole committed rows for it |
@@ -44,6 +44,19 @@ aged.policy.max_age_secs = Some(600);
 assert_eq!(state(&m, &aged), State::Unverified(Why::Stale));
 assert_eq!(state(&m, &ctx), State::Yes); // control: no window, never stale
 assert_eq!(Why::Stale.to_string(), "stale");
+
+// Stale by tool version: the row recorded probe `p` at version 2, the context now has 3
+let versioned = Evidence::probe("p").environment(linux.clone()).tool_version("2");
+let m = Matrix::from_rows(vec![yes_row(versioned)]);
+let mut newer = ctx.clone();
+newer.tool_versions.insert("p".to_string(), "3".to_string());
+assert_eq!(state(&m, &newer), State::Unverified(Why::Stale));
+let mut same = ctx.clone();
+same.tool_versions.insert("p".to_string(), "2".to_string());
+assert_eq!(state(&m, &same), State::Yes); // control: the same version
+assert_eq!(state(&m, &ctx), State::Yes); // control: no version on the context side
+newer.policy.require_tool_version_match = false;
+assert_eq!(state(&m, &newer), State::Yes); // control: the check switched off
 
 // OtherEnvironment: probed on linux, asked on windows
 let windows = Context::new(10_000, Config::new().with("os", "windows").unwrap());
