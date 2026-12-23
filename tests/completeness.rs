@@ -84,6 +84,13 @@ fn a_panicking_probe_is_unverified_and_the_run_goes_on() {
     );
     assert_eq!(m.rows()[1].state, State::Yes, "control: the next probe ran");
     assert_eq!(parse(&write(&m)).unwrap().matrix, m);
+    // The README says the file encodes the panic as a `no` row with this reason, and that `check`
+    // of it against a fresh run that panicked the same way is ok. Control: the next row is a `yes`.
+    let text = write(&m);
+    assert!(text.contains("UNVERIFIED: probe panicked"));
+    assert_eq!(text.matches("UNVERIFIED: probe panicked").count(), 1);
+    let fresh = generate(&[provider()], &caps, &P, &Matrix::new(), &ctx);
+    assert!(check(&text, &fresh, &ctx).is_ok());
 }
 
 #[test]
