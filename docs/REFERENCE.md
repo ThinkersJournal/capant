@@ -20,7 +20,7 @@ use capant::*;
 
 let id = |s: &str| CapabilityId::new(s).unwrap();
 let provider = Provider::new("mem", vec![Surface::new("mem", "1", Config::new())]).unwrap();
-let linux = Config::new().with("os", "linux");
+let linux = Config::new().with("os", "linux").unwrap();
 let ctx = Context::new(10_000, linux.clone());
 let state = |m: &Matrix, ctx: &Context| resolve(m, &provider, &id("kv.get"), ctx, false).state;
 let yes_row = |ev: Evidence| {
@@ -46,7 +46,7 @@ assert_eq!(state(&m, &ctx), State::Yes); // control: no window, never stale
 assert_eq!(Why::Stale.to_string(), "stale");
 
 // OtherEnvironment: probed on linux, asked on windows
-let windows = Context::new(10_000, Config::new().with("os", "windows"));
+let windows = Context::new(10_000, Config::new().with("os", "windows").unwrap());
 assert_eq!(state(&m, &windows), State::Unverified(Why::OtherEnvironment));
 assert_eq!(Why::OtherEnvironment.to_string(), "other environment");
 
