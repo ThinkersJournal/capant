@@ -126,5 +126,30 @@ class Coverage(unittest.TestCase):
         self.assertEqual((r[4], r[5]), ("FLAG", "no checkout"))
 
 
+    def test_shape_known_bad_rows_are_listed_with_the_reason(self):
+        g = self.graph(
+            ("kv", "built", "src/lib.rs", "read 2026-12-01 at abcdef1. Not built or run by CapAnt"),
+            ("kv", "built", "src/lib.rs", "capant read 2026-11-01 at abcdef1: files exist"),
+            ("kv", "partial", "src/lib.rs", "files exist. Not built or run"),
+            ("kv", "planned", "src/lib.rs", "nothing"),
+        )
+        self.assertEqual([r[3] for r in cc.shape_problems(g)],
+                         ["no statement of what was built or run", "no date or commit"])
+
+    def test_shape_accepts_the_usual_wordings(self):
+        for words in ("tests not run by capant", "Tests not run", "nothing built", "Not built or run by CapAnt", "not exercised"):
+            g = self.graph(("kv", "built", "src/lib.rs", f"2026-12-01. {words}"))
+            self.assertEqual(cc.shape_problems(g), [], words)
+
+    def test_shape_flag_changes_the_exit_code_only_when_asked(self):
+        rp = os.path.join(self.root, "r.json")
+        gp = os.path.join(self.root, "g.json")
+        json.dump(self.repos, open(rp, "w"))
+        json.dump(self.graph(("kv", "built", "src/lib.rs", "read 2026-12-01 at abcdef1, files only")), open(gp, "w"))
+        base = ["--graph", gp, "--repos", rp, "--root", self.root]
+        self.assertEqual(cc.main(base), 0)
+        self.assertEqual(cc.main(base + ["--shape"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

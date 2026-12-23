@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.41 - 2026-12-23 (allocated by pm-assist; additive, not breaking)
+
+- Docs, tools and additive `Config::iter` and `Config::try_with`; `docs/REFERENCE.md`.
+
 ## 0.1.40 - 2026-12-21 (allocated by pm-assist; docs and tools only, not breaking)
 
 - Docs and tools: graph rows re-read, a partial-links page, and tests for the coverage check.

@@ -50,6 +50,52 @@ let fresh = Row::capability(id("kv.get"), "fs", "1", State::Yes).evidence(probe(
 assert_eq!(state(fresh, 2_000), "yes");
 ```
 
+`resolve` returns a `Resolved` whose public fields are `state`, `inherited`, `evidence` and `elsewhere` (the struct is `#[non_exhaustive]`, so more may be added); a `Row` has public fields too (`subject_kind`, `subject` (the capability, a `CapabilityId`), `backend`, `version`, `config`, `state`, `evidence` (an `Evidence`), `note` (a `String`), `metadata` and `extra`), and `Evidence` has `probe`, `tool_version`, `environment`, `probed_at` (an `Option<i64>` of seconds) and `inherited_from`, so a row can be read directly. Types worth knowing: `write(&Matrix)` returns a `String`; `Evidence::probe` is an `Option<String>`; `time::format(secs)` takes an `i64` and returns the `YYYY-MM-DDTHH:MM:SSZ` text; `Provider` is `Clone`; `resolve(&Matrix, &Provider, &CapabilityId, &Context, allow_inherited: bool)` is the full call, and the examples pass `false`. A row built with `Evidence::probe(..).at(t)` writes its `probed_at` column. `Row`, `Evidence`, `Resolved` and `Report` all implement `Debug`, and `Report::is_ok()` is public. A probe that panics gives the in-memory state `unverified (probe panicked)`, which a written file encodes as a `no` row whose reason is `UNVERIFIED: probe panicked` (its panic message still prints to stderr); in a trial, `check` of that file against a fresh run that panicked the same way returned ok, since both sides were unverified.
+
+To read rows back, `Matrix::rows()` returns `&[Row]`, and each `Row` field is public:
+
+```rust
+use capant::*;
+
+let id = CapabilityId::new("kv.get").unwrap();
+let matrix = Matrix::from_rows(vec![Row::capability(id, "mem", "1", State::Yes)]);
+assert_eq!(matrix.rows().len(), 1);
+assert_eq!(matrix.rows()[0].backend, "mem");
+assert_eq!(matrix.rows()[0].state, State::Yes);
+assert_eq!(matrix.rows()[0].subject.to_string(), "kv.get");
+assert_eq!(matrix.rows()[0].evidence.probed_at, None);
+```
+
+A `Config` (the facts a row holds under, such as `mode=fast`) is built with `Config::new().try_with("mode", "fast")` (it returns a `Result`; `with` takes the same arguments and returns the config directly, but does not check them); read it with `get("mode")`, which returns an `Option<&str>`, and `is_empty()`; it prints sorted by key as `key=value` pairs joined by `;`. `iter()` lists the facts as `(key, value)` pairs of `&str`, in that same sorted order, each key once (`with` replaces a value, and `parse` rejects a repeated key); an empty config yields nothing. `Row::config` is a `Config` and `Row::version` a `String`; the `warnings` of `parse` are a `Vec<Warning>`. A `ConfigError` prints as a sentence and its `Unwritable` payload is the whole fact as one `key=value` string (for example `a=x;y`); `Config::parse` of the text of such a config gives `Err(ConfigError::BadPair(..))` for the piece after the `;`. A value may contain `=`, but a `;`, tab or line break in a value, or a key that is empty or holds `=`, `;`, a tab or a line break, does not read back from the `key=value;key=value` text: `with` does not check, so use `try_with(key, value)`, which returns `Err(ConfigError::Unwritable(..))` for such a fact, and every config built with `new` and `try_with` reads back as itself through `Config::parse`. `CapabilityId` and `Config` both implement `Display`, so `to_string()` works on them. The builders chain by value: `Row::capability(..)` returns a `Row`, and `.config(Config)` and `.evidence(Evidence)` each take it and return it, as `Evidence::probe(..).at(secs)` does:
+
+```rust
+use capant::*;
+
+let config = Config::new().try_with("mode", "fast").unwrap().try_with("arch", "x86_64").unwrap();
+assert_eq!(config.get("mode"), Some("fast"));
+assert_eq!(config.get("nope"), None);
+assert!(!config.is_empty() && Config::new().is_empty());
+assert_eq!(config.to_string(), "arch=x86_64;mode=fast");
+let pairs: Vec<(&str, &str)> = config.iter().collect();
+assert_eq!(pairs, vec![("arch", "x86_64"), ("mode", "fast")]);
+assert_eq!(Config::new().iter().count(), 0);
+assert!(Config::new().try_with("list", "a;b").is_err());
+assert_eq!(Config::parse(&config.to_string()), Ok(config.clone()));
+```
+
+In a written file a column such as `probed_at` is present when any row has a value for it, and a row without one has an empty cell there.
+
+A state is `State::Yes`, `State::No(Reason)` or `State::Unverified(Why)`. A `Reason` is `Missing`, `Wrong` or `Other(String)` (any free text), so a hand-written "no" is `State::No(Reason::Missing)` or `State::No(Reason::Other("timed out".to_string()))`, and it prints as `no (missing)` or `no (timed out)`:
+
+```rust
+use capant::*;
+
+assert_eq!(State::No(Reason::Missing).to_string(), "no (missing)");
+assert_eq!(State::No(Reason::Other("timed out".to_string())).to_string(), "no (timed out)");
+```
+
+Times are whole seconds since 1970-01-01 UTC: `Context::new(now, ..)`, `Evidence::at(secs)` and the `probed_at` column all use them, and a file writes them as `YYYY-MM-DDTHH:MM:SSZ`. So a small number such as `1_000` is written `1970-01-01T00:16:40Z`; use real clock seconds in real use.
+
 Needs come in two kinds. `Need::new(required)` must all be `yes`; `.prefer(preferred)` only orders the providers that qualify, most important first, and never excludes one. `satisfying()` lists the qualifying providers best first, and `check(name)` explains a rejected one:
 
 ```rust
@@ -77,7 +123,7 @@ let why = eval.check("mem").unwrap_err().to_string();
 assert!(why.contains("kv.atomic_replace [unverified (no evidence)]"), "{why}");
 ```
 
-Reading the file back is `parse`. `entries()` is a slice of every provider, qualifying ones first; `rejected()` and `satisfying()` are iterators over the same `Entry` values (so `.count()`, not `.len()`). Each `Entry` has `provider` (the id, a `String`), `satisfies` (a `bool`) and `outcomes`, and `explain()` gives one line per outcome as a `Vec<String>`. A line is `id: state`, then ` [inherited]` for an inherited row, then the evidence in parentheses if there is any, then a bracketed hint when the capability is recorded under another version or config, for example `kv.ttl: yes (probe kv::kv.ttl, at 1700000000)`. A `Reason` is `Missing`, `Wrong` or `Other(String)` for any other text. A `no row` rejection also says when that capability is recorded for the same backend under another version or config:
+Reading the file back is `parse`. `entries()` is a slice of every provider, qualifying ones first; `rejected()` and `satisfying()` are iterators over the same `Entry` values (so `.count()`, not `.len()`). Each `Entry` has `provider` (the id, a `String`), `satisfies` (a `bool`) and `outcomes`, and `explain()` gives one line per outcome as a `Vec<String>`. A line is `id: state`, then ` [inherited]` for an inherited row, then the evidence in parentheses if there is any, then a bracketed hint when the capability is recorded under another version or config, for example `kv.ttl: yes (probe kv::kv.ttl, at 1700000000)`. A `no row` rejection also says when that capability is recorded for the same backend under another version or config:
 
 ```rust
 use capant::*;
@@ -152,11 +198,11 @@ About that example:
 - The minimum Rust version is the `rust-version` in `Cargo.toml` (1.88; the crate is edition 2024).
 - A `Config` is a map of text keys to text values: `Config::new().with("mode", "fast")`. Put one on a `Surface` (the third argument of `Surface::new`) or on a row with `Row::capability(..).config(c)`. A backend's version is the second argument of `Surface::new` and the third of `Row::capability`.
 - To turn the `probed_at` text of a row into a `Timestamp` use `capant::time::parse("2026-01-02T03:04:05Z")` (`None` for any other form); `capant::time::format` goes the other way.
-- A probe that panics is recorded as `unverified (probe panicked)` and `generate` carries on. The panic's own message still goes to standard error, as for any panic. `report.stale` is a `Vec<String>`, one line per stale row.
+- A probe that panics is recorded as `unverified (probe panicked)` and `generate` carries on. The panic's own message still goes to standard error, as for any panic. `report.stale` is a `Vec<String>`, one line per stale row, written `<capability> on <backend>` (for example `kv.get on mem`).
 - Small signatures: `Matrix::new()` and `matrix.push(row)` (takes `&mut self`, returns nothing); `Config` is `Clone`, and `Config::with` takes the config and returns it; `check(committed_text: &str, fresh: &Matrix, &ctx)` returns a `Report`; the `warnings` of `parse` are `Warning` values with no `Display`, so print them with `{:?}`, and a duplicate is two rows with the same kind, subject, backend, version and config.
 - `can_probe` returning `false` means this machine cannot reach that provider. `generate` then keeps its rows from the committed matrix if there is exactly one per capability and every `yes` names its probe (a kept `yes` is marked inherited, and is not verified by this run). Otherwise its rows are `unverified (not set up)`.
 - In the file an unverified row has `enabled` = `no` and a `reason` starting `UNVERIFIED:` (or reading `no probe for this capability yet`); it reads back as unverified, not as `no`.
-- Printing a `Report` (`{report}`) gives one line per problem, starting with the field's name, or `ok` (a matrix whose rows are all `unverified (not set up)` also passes, because `check` only compares the file with a fresh run). `parse_error` and `warnings` are about the committed file; `missing` lines are in the fresh run but not in the committed file, `unexpected` lines the reverse; `reordered` is the same lines in another order; `stale` is committed `yes` rows that are too old; `carried` is inherited rows, listed for review only: never a failure and not printed. `probed_at` is not compared. Failing the job is yours: exit non-zero when `!report.is_ok()`. (`Display`, `rejected()` and the version/config hint arrived in 0.1.18, so 0.1.18 and later have them.)
+- Printing a `Report` (`{report}`) gives one line per problem (joined by a newline, no trailing one), each starting with the field's name, or `ok` (a matrix whose rows are all `unverified (not set up)` also passes, because `check` only compares the file with a fresh run). `parse_error` and `warnings` are about the committed file; `missing` lines are in the fresh run but not in the committed file, `unexpected` lines the reverse; `reordered` is the same lines in another order; `stale` is committed `yes` rows that are too old; `carried` is inherited rows, listed for review only: never a failure and not printed. `probed_at` is not compared. Failing the job is yours: exit non-zero when `!report.is_ok()`. (`Display`, `rejected()` and the version/config hint arrived in 0.1.18, so 0.1.18 and later have them.)
 
 The matrix file is tab-separated text: a header line, then one row per provider and capability, in the order of the providers and capabilities you gave `generate`. The nine columns are `subject_kind subject backend version config enabled reason metadata note`; `probed_at`, `tool_version`, `environment` and `inherited_from` are optional (`probed_at` is written as `YYYY-MM-DDTHH:MM:SSZ`, UTC; `generate` sets `probed_at` to the `Context`'s time where the probe left it empty; `write` adds a column only when some row has a value for it), and unknown columns are kept. `generate` returns a `Matrix`, `write` turns it into text, and `check` takes the committed text, a fresh `Matrix` and the `Context` again. A hand-written file is a header line (the nine names above, separated by tabs) and rows like these (fields separated by one tab each; `<TAB>` stands for a tab here, and an empty field is just two tabs in a row):
 
