@@ -203,3 +203,40 @@ assert_eq!(calls.get(), 6);
 ```
 
 The committed matrix is read only for a provider whose `can_probe` is false. `Evidence::environment(config)` takes a `Config`; `Evidence::at(secs)` takes an `i64`.
+
+## Report lines and error text
+
+`report.missing` and `report.unexpected` hold whole file lines (the tab-separated row text); `{report}` prefixes each with what it is. A panic on one side only is a difference, not a pass. The error types print through `Display`.
+
+```rust
+use capant::*;
+
+struct P(bool);
+impl Prober for P {
+    fn can_probe(&self, _: &Provider) -> bool { true }
+    fn probe(&self, _: &Provider, _: &CapabilityId, _: &Context) -> Outcome {
+        assert!(!self.0, "boom");
+        Outcome::Pass(Evidence::probe("p"))
+    }
+}
+let table = [Provider::new("m", vec![Surface::new("m", "1", Config::new())]).unwrap()];
+let caps = [CapabilityId::new("kv.get").unwrap()];
+let ctx = Context::new(0, Config::new());
+let committed = write(&generate(&table, &caps, &P(true), &Matrix::new(), &ctx));
+let fresh = generate(&table, &caps, &P(false), &Matrix::new(), &ctx);
+let report = check(&committed, &fresh, &ctx);
+assert!(!report.is_ok());
+assert_eq!(report.missing.len(), 1);
+assert_eq!(report.unexpected.len(), 1);
+assert!(report.missing[0].starts_with("capability\tkv.get\tm\t1\t"), "{:?}", report.missing);
+assert!(report.unexpected[0].contains("UNVERIFIED: probe panicked"), "{:?}", report.unexpected);
+let printed = report.to_string();
+assert!(printed.lines().next().unwrap().starts_with("missing (in the fresh run, not in the committed file): capability\tkv.get"), "{printed}");
+
+// Error text: `Display` works on each.
+let e = Config::new().with("k", "a;b").unwrap_err();
+assert!(!e.to_string().is_empty());
+let bad = committed.replace("\tno\t", "\tmaybe\t");
+let err = parse(&bad).unwrap_err();
+assert!(err.to_string().starts_with("line 2"), "{err}");
+```
