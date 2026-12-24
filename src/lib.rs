@@ -50,6 +50,21 @@ struct ReferenceDoctests;
 #[cfg(doctest)]
 struct WarningHasNoDisplay;
 
+/// README: `Resolved` is `#[non_exhaustive]`. A struct literal outside the crate must fail to
+/// compile because of that; the control builds the same four field values and compiles.
+///
+/// ```compile_fail
+/// use capant::*;
+/// let _ = Resolved { state: State::Yes, inherited: false, evidence: None, elsewhere: Vec::new() };
+/// ```
+///
+/// ```
+/// use capant::*;
+/// let _: (State, bool, Option<Evidence>, Vec<Surface>) = (State::Yes, false, None, Vec::new());
+/// ```
+#[cfg(doctest)]
+struct ResolvedIsNonExhaustive;
+
 mod config;
 mod engine;
 mod file;
