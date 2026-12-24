@@ -114,7 +114,7 @@ fn check_ignores_rows_of_other_kinds_the_run_did_not_make() {
 
 #[test]
 fn rows_age_only_when_a_window_is_set_and_now_zero_does_not_stop_it() {
-    // The README once said `Context::new(0, ..)` means rows never age. Known-bad first: with a
+    // Rows age only when a window is set; `now = 0` does not stop it. Known-bad first: with a
     // window, `now = 0` against a row probed at 1_000 is stale (it is dated ahead of the window).
     let m = Matrix::from_rows(vec![row().evidence(Evidence::probe("p").at(1_000))]);
     let state = |now: i64, window: Option<i64>| {
