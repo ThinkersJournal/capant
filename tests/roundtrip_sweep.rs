@@ -41,7 +41,9 @@ fn word(r: &mut Rng, alpha: &[char]) -> String {
 fn config(r: &mut Rng, alpha: &[char]) -> Config {
     let mut c = Config::new();
     for _ in 0..r.below(3) {
-        c = c.with(word(r, alpha), text(r, alpha, 5));
+        if let Ok(next) = c.clone().with(word(r, alpha), text(r, alpha, 5)) {
+            c = next;
+        }
     }
     c
 }
@@ -139,4 +141,44 @@ fn the_readmes_hand_written_rows_parse_as_it_says() {
     let bare = format!("{header}capability\tkv.get\tmem\t1\t\tyes\t\t\t\n");
     let q = parse(&bare).unwrap();
     assert_eq!(q.matrix.rows()[0].evidence.probe, None);
+}
+
+#[test]
+fn a_config_built_with_the_checked_with_always_reads_back() {
+    // For any config built through `with`, `parse(display(c)) == c`; a refused fact is skipped
+    // (the refusal is the other half of the guarantee). The control counts both outcomes, so a
+    // generator that only ever produced refusals, or only accepted facts, fails.
+    let mut r = Rng(0x9e37_79b9_7f4a_7c15);
+    let (mut accepted, mut refused) = (0, 0);
+    for round in 0..3000 {
+        let alpha = if round % 2 == 0 { PLAIN } else { AWKWARD };
+        let mut c = Config::new();
+        for _ in 0..r.below(6) {
+            let (k, v) = (text(&mut r, alpha, 6), text(&mut r, alpha, 6));
+            match c.clone().with(k.clone(), v.clone()) {
+                Ok(next) => {
+                    accepted += 1;
+                    c = next;
+                    assert_eq!(Config::parse(&c.to_string()), Ok(c.clone()), "{k:?}={v:?}");
+                    assert_eq!(
+                        c.iter().count(),
+                        c.to_string().split(';').filter(|s| !s.is_empty()).count()
+                    );
+                }
+                Err(_) => {
+                    refused += 1;
+                    assert!(
+                        k.is_empty()
+                            || k.contains(['=', ';', '\t', '\n', '\r'])
+                            || v.contains([';', '\t', '\n', '\r']),
+                        "{k:?}={v:?} refused for no reason"
+                    );
+                }
+            }
+        }
+    }
+    assert!(
+        accepted > 1000 && refused > 1000,
+        "control: accepted {accepted}, refused {refused}"
+    );
 }

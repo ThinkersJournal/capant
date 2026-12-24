@@ -30,4 +30,13 @@ Behaviour changes a consumer can see without an API change (from `CHANGELOG.md` 
 
 - **0.1.15:** `write` marks a row it cannot write faithfully `!unwritable` and `parse` refuses that file; a `probed_at` in the future no longer counts as fresh when `max_age_secs` is set; a probe that panics is recorded `unverified` instead of unwinding out of `generate`; `check` no longer fails on committed rows of other kinds (for example `measurement`).
 - **0.1.18:** `Report` implements `Display`; `Evaluation` has an iterator over the providers that do not qualify; a `no row` rejection names rows that exist under another version or config (the message text is longer, so do not match on it).
+## Breaking, the release after 0.1.40: `Config::with` returns a `Result`
+
+`Config::with(key, value)` now returns `Result<Config, ConfigError>`: it refuses an empty key, a key holding `=`, and a key or value holding `;`, a tab or a line break, because `Display` could write such a config and `parse` could not read it back (`ConfigError::Unwritable`, a new variant of a `non_exhaustive` enum). The one-line fix at a call site:
+
+- a fact you control: add `.unwrap()` (or `?`): `Config::new().with("os", "linux").unwrap()`;
+- a fold over facts someone typed: `.try_fold(Config::new(), |acc, (k, v)| acc.with(k, v))?`, or skip the refused fact.
+
+Known callers outside this repository, found by searching `origin/main` of every checkout whose `Cargo.toml` names capant: two, both in PersistAnt `crates/persistant-core` (`src/adapter.rs` `config_to` and `src/matrix.rs`).
+
 - **Not covered here:** the exact wording of any message. The API and file format do not break inside 0.1.x; `CHANGELOG.md` is the full list.

@@ -294,7 +294,7 @@ fn caps() -> Vec<CapabilityId> {
 }
 
 fn ctx(now: i64) -> Context {
-    let mut c = Context::new(now, Config::new().with("os", "linux"));
+    let mut c = Context::new(now, Config::new().with("os", "linux").unwrap());
     c.tool_versions.insert("read".into(), "9".into());
     c
 }
@@ -468,7 +468,7 @@ fn check_fails_on_duplicates_and_on_stale_yes_rows() {
 
 #[test]
 fn carry_over_keeps_whole_sound_rows_marked_inherited_and_rebuilds_the_rest() {
-    let win = Config::new().with("os", "windows");
+    let win = Config::new().with("os", "windows").unwrap();
     let probed_on_windows = Fake {
         reachable: vec!["naive", "account"],
         broken: vec![],
@@ -562,7 +562,7 @@ fn carry_over_keeps_whole_sound_rows_marked_inherited_and_rebuilds_the_rest() {
 
 #[test]
 fn carried_rows_are_listed_but_a_tampered_one_does_not_fail_check() {
-    let win = Config::new().with("os", "windows");
+    let win = Config::new().with("os", "windows").unwrap();
     let probed = Fake {
         reachable: vec!["naive", "account"],
         broken: vec![],

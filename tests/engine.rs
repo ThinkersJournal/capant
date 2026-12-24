@@ -13,7 +13,7 @@ fn provider(name: &str) -> Provider {
 }
 
 fn linux() -> Config {
-    Config::new().with("os", "linux")
+    Config::new().with("os", "linux").unwrap()
 }
 
 fn yes(cap: &str, backend: &str, ev: Evidence) -> Row {
@@ -191,7 +191,7 @@ fn a_preferred_capability_never_excludes() {
 // SCOPE 5: another environment does not count unless marked inherited, and then only on request.
 #[test]
 fn rule5_other_environment_needs_an_inherited_mark_and_consent() {
-    let win = Config::new().with("os", "windows");
+    let win = Config::new().with("os", "windows").unwrap();
     let foreign = Evidence::probe("p").environment(win.clone());
     assert_eq!(
         state_of(vec![yes("x", "a", foreign)], "x", &ctx()),
@@ -287,7 +287,7 @@ fn rows_match_exact_version_and_config_facts() {
         vec![Surface::new(
             "a",
             "2",
-            Config::new().with("collation", "bin"),
+            Config::new().with("collation", "bin").unwrap(),
         )],
     )
     .unwrap();
@@ -301,7 +301,7 @@ fn rows_match_exact_version_and_config_facts() {
     };
     let r = |m: &Matrix| resolve(m, &p, &id("x"), &ctx(), false).state;
     assert_eq!(
-        r(&m("2", Config::new().with("collation", "bin"))),
+        r(&m("2", Config::new().with("collation", "bin").unwrap())),
         State::Yes
     );
     assert_eq!(
@@ -315,7 +315,7 @@ fn rows_match_exact_version_and_config_facts() {
         "other version"
     );
     assert_eq!(
-        r(&m("2", Config::new().with("collation", "ci"))),
+        r(&m("2", Config::new().with("collation", "ci").unwrap())),
         State::Unverified(Why::NoRow),
         "control: a different config fact"
     );

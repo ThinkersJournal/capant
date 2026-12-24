@@ -1,6 +1,6 @@
 # Reference: `Why`, `Outcome`, the stale-line order and the `Prober` bounds
 
-Every row below is a compile-checked `assert_eq!` (the crate runs this page as a doctest), so a wrong cell fails the build. The README is the tutorial; this page is the look-up table a reader asked for.
+Every row below is a compile-checked `assert_eq!` (the crate runs this page as a doctest), so a wrong cell fails the build (this page ships in the crate from 0.1.41). The README is the tutorial; this page is the look-up table a reader asked for.
 
 ## `Why`: what an `unverified (..)` says
 
@@ -8,8 +8,8 @@ Every row below is a compile-checked `assert_eq!` (the crate runs this page as a
 |---|---|---|
 | `NoRow` | `no row` | `resolve` finds no row for this provider and capability |
 | `NoEvidence` | `no evidence` | a `yes` row names no probe, or a probe returned `Pass` without naming itself |
-| `Stale` | `stale` | a `yes` row is older than `Policy::max_age_secs`, or its tool version differs |
-| `OtherEnvironment` | `other environment` | a `yes` row was probed where the context's environment does not hold, and is not inherited |
+| `Stale` | `stale` | a `yes` row is older than `Policy::max_age_secs`, or the tool version it recorded (`Evidence::tool_version`) differs from `Context::tool_versions[probe id]` (checked unless `Policy::require_tool_version_match` is `false`; a version recorded on one side only is not compared) |
+| `OtherEnvironment` | `other environment` | a `yes` row was probed where the context's environment does not hold (some fact the row was probed under is missing from the context or has another value; extra facts in the context are fine, and a row probed under no facts holds anywhere), and is not inherited |
 | `NoControl` | `no control` | only when a probe returns it: its positive control failed |
 | `NotSetUp` | `not set up` | `generate` could not reach the provider and has no whole committed rows for it |
 | `Untested` | `untested` | only when a probe returns it: no probe exists yet |
@@ -20,7 +20,7 @@ use capant::*;
 
 let id = |s: &str| CapabilityId::new(s).unwrap();
 let provider = Provider::new("mem", vec![Surface::new("mem", "1", Config::new())]).unwrap();
-let linux = Config::new().with("os", "linux");
+let linux = Config::new().with("os", "linux").unwrap();
 let ctx = Context::new(10_000, linux.clone());
 let state = |m: &Matrix, ctx: &Context| resolve(m, &provider, &id("kv.get"), ctx, false).state;
 let yes_row = |ev: Evidence| {
@@ -45,10 +45,28 @@ assert_eq!(state(&m, &aged), State::Unverified(Why::Stale));
 assert_eq!(state(&m, &ctx), State::Yes); // control: no window, never stale
 assert_eq!(Why::Stale.to_string(), "stale");
 
+// Stale by tool version: the row recorded probe `p` at version 2, the context now has 3
+let versioned = Evidence::probe("p").environment(linux.clone()).tool_version("2");
+let m = Matrix::from_rows(vec![yes_row(versioned)]);
+let mut newer = ctx.clone();
+newer.tool_versions.insert("p".to_string(), "3".to_string());
+assert_eq!(state(&m, &newer), State::Unverified(Why::Stale));
+let mut same = ctx.clone();
+same.tool_versions.insert("p".to_string(), "2".to_string());
+assert_eq!(state(&m, &same), State::Yes); // control: the same version
+assert_eq!(state(&m, &ctx), State::Yes); // control: no version on the context side
+newer.policy.require_tool_version_match = false;
+assert_eq!(state(&m, &newer), State::Yes); // control: the check switched off
+
 // OtherEnvironment: probed on linux, asked on windows
-let windows = Context::new(10_000, Config::new().with("os", "windows"));
+let windows = Context::new(10_000, Config::new().with("os", "windows").unwrap());
 assert_eq!(state(&m, &windows), State::Unverified(Why::OtherEnvironment));
 assert_eq!(Why::OtherEnvironment.to_string(), "other environment");
+// "does not hold" is a subset test: every fact the row was probed under must be in the context, same value
+let both = Context::new(10_000, Config::new().with("os", "linux").unwrap().with("arch", "x86_64").unwrap());
+assert_eq!(state(&m, &both), State::Yes); // control: extra facts in the context do not matter
+let anywhere = Matrix::from_rows(vec![yes_row(Evidence::probe("p").at(1_000))]);
+assert_eq!(state(&anywhere, &windows), State::Yes); // control: a row probed under no facts holds anywhere
 
 // The rest print as their text.
 assert_eq!(Why::NoControl.to_string(), "no control");
@@ -67,7 +85,7 @@ assert_eq!(State::Unverified(Why::Other("timed out".into())).to_string(), "unver
 | `Fail { reason, evidence }` | `no (reason)` | stamped like a pass |
 | `Unverified { why, evidence }` | `unverified (why)` | kept as given |
 | a panic in the probe | `unverified (probe panicked)` | `generate` carries on with the next row |
-| `can_probe` false, no whole committed rows | `unverified (not set up)` | every capability of that provider |
+| `can_probe` false, and the committed matrix has no whole rows for the provider (exactly one row per capability, and every `yes` names its probe) | `unverified (not set up)` | every capability of that provider |
 
 ```rust
 use capant::*;
@@ -81,6 +99,10 @@ impl Prober for Table {
             "a.bare" => Outcome::Pass(Evidence::default()),
             "a.fail" => Outcome::Fail { reason: Reason::Wrong, evidence: Evidence::probe("p::f") },
             "a.skip" => Outcome::Unverified { why: Why::NoControl, evidence: Evidence::default() },
+            "a.untested" => Outcome::Unverified { why: Why::Untested, evidence: Evidence::default() },
+            "a.other" => Outcome::Unverified { why: Why::Other("timed out".into()), evidence: Evidence::default() },
+            "a.failother" => Outcome::Fail { reason: Reason::Other("disk full".into()), evidence: Evidence::probe("p::f") },
+            "a.failmissing" => Outcome::Fail { reason: Reason::Missing, evidence: Evidence::default() },
             _ => panic!("a probe bug"),
         }
     }
@@ -88,7 +110,7 @@ impl Prober for Table {
 
 let id = |s: &str| CapabilityId::new(s).unwrap();
 let surface = |n: &str| Provider::new(n, vec![Surface::new(n, "1", Config::new())]).unwrap();
-let caps: Vec<_> = ["a.pass", "a.bare", "a.fail", "a.skip", "a.boom"].map(id).into();
+let caps: Vec<_> = ["a.pass", "a.bare", "a.fail", "a.skip", "a.untested", "a.other", "a.failother", "a.failmissing", "a.boom"].map(id).into();
 let m = generate(&[surface("here"), surface("away")], &caps, &Table, &Matrix::new(), &Context::new(500, Config::new()));
 let text = |backend: &str, cap: &str| {
     m.rows().iter().find(|r| r.backend == backend && r.subject == id(cap)).unwrap().state.to_string()
@@ -102,11 +124,29 @@ assert_eq!(text("away", "a.pass"), "unverified (not set up)");
 // stamped: the pass carries the context's time
 let pass = m.rows().iter().find(|r| r.backend == "here" && r.subject == id("a.pass")).unwrap();
 assert_eq!(pass.evidence.probed_at, Some(500));
+// what the file holds for each: the `enabled` and `reason` cells, then the `metadata` cell
+let file = write(&m);
+let cells = |backend: &str, cap: &str| -> Vec<String> {
+    let line = file.lines().find(|l| l.starts_with(&format!("capability\t{cap}\t{backend}\t"))).unwrap();
+    line.split('\t').skip(5).take(3).map(String::from).collect()
+};
+assert_eq!(cells("here", "a.pass"), ["yes", "", "probe=p::a"]);
+assert_eq!(cells("here", "a.bare"), ["no", "UNVERIFIED: no evidence", ""]);
+assert_eq!(cells("here", "a.fail"), ["no", "wrong", "probe=p::f"]);
+assert_eq!(cells("here", "a.failmissing"), ["no", "missing", ""]);
+assert_eq!(cells("here", "a.failother"), ["no", "disk full", "probe=p::f"]);
+assert_eq!(cells("here", "a.skip"), ["no", "UNVERIFIED: no control", ""]);
+assert_eq!(cells("here", "a.untested"), ["no", "no probe for this capability yet", ""]);
+assert_eq!(cells("here", "a.other"), ["no", "UNVERIFIED: timed out", ""]);
+assert_eq!(cells("here", "a.boom"), ["no", "UNVERIFIED: probe panicked", ""]);
+assert_eq!(cells("away", "a.pass"), ["no", "UNVERIFIED: not set up", ""]);
 ```
+
+In the file every one of these is `enabled` = `no` except a `yes`; a `Fail` keeps its reason text as given (`wrong`, `missing`, or any other text), and every `unverified` row's reason starts `UNVERIFIED:`, except `untested`, which reads `no probe for this capability yet`. All of them read back as the state they were written from.
 
 ## The order of `report.stale`
 
-One line per stale committed `yes`, in the order the rows stand in the committed file: the order `generate` wrote them, which is the providers in the order given, then the capabilities in the order given.
+Staleness is judged on the committed file alone, from each row's own `probed_at` (the fresh run is not consulted, and `check` does not compare `probed_at` between the two). One line per stale committed `yes`, in the order the rows stand in the committed file: the order `generate` wrote them, which is the providers in the order given, then the capabilities in the order given.
 
 ```rust
 use capant::*;
@@ -157,4 +197,46 @@ let states: Vec<String> = m.rows().iter().map(|r| r.state.to_string()).collect()
 assert_eq!(states, ["yes", "unverified (probe panicked)", "yes"]);
 assert_eq!(calls.get(), 3);
 let _ = needs_send::<u8>;
+// `generate` probes every row whenever `can_probe` is true, even when the committed matrix already holds a `yes` for it:
+let _ = generate(&table, &caps, &prober, &m, &Context::new(0, Config::new()));
+assert_eq!(calls.get(), 6);
+```
+
+The committed matrix is read only for a provider whose `can_probe` is false. `Evidence::environment(config)` takes a `Config`; `Evidence::at(secs)` takes an `i64`.
+
+## Report lines and error text
+
+`report.missing` and `report.unexpected` hold whole file lines (the tab-separated row text); `{report}` prefixes each with what it is. A panic on one side only is a difference, not a pass. The error types print through `Display`.
+
+```rust
+use capant::*;
+
+struct P(bool);
+impl Prober for P {
+    fn can_probe(&self, _: &Provider) -> bool { true }
+    fn probe(&self, _: &Provider, _: &CapabilityId, _: &Context) -> Outcome {
+        assert!(!self.0, "boom");
+        Outcome::Pass(Evidence::probe("p"))
+    }
+}
+let table = [Provider::new("m", vec![Surface::new("m", "1", Config::new())]).unwrap()];
+let caps = [CapabilityId::new("kv.get").unwrap()];
+let ctx = Context::new(0, Config::new());
+let committed = write(&generate(&table, &caps, &P(true), &Matrix::new(), &ctx));
+let fresh = generate(&table, &caps, &P(false), &Matrix::new(), &ctx);
+let report = check(&committed, &fresh, &ctx);
+assert!(!report.is_ok());
+assert_eq!(report.missing.len(), 1);
+assert_eq!(report.unexpected.len(), 1);
+assert!(report.missing[0].starts_with("capability\tkv.get\tm\t1\t"), "{:?}", report.missing);
+assert!(report.unexpected[0].contains("UNVERIFIED: probe panicked"), "{:?}", report.unexpected);
+let printed = report.to_string();
+assert!(printed.lines().next().unwrap().starts_with("missing (in the fresh run, not in the committed file): capability\tkv.get"), "{printed}");
+
+// Error text: `Display` works on each.
+let e = Config::new().with("k", "a;b").unwrap_err();
+assert!(!e.to_string().is_empty());
+let bad = committed.replace("\tno\t", "\tmaybe\t");
+let err = parse(&bad).unwrap_err();
+assert!(err.to_string().starts_with("line 2"), "{err}");
 ```

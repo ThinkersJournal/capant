@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 - 2026-12-24 (allocated by pm-assist; BREAKING)
+
+- **Breaking:** `Config::with` returns a `Result`.
+
 ## 0.1.41 - 2026-12-23 (allocated by pm-assist; additive, not breaking)
 
 - Docs, tools and additive `Config::iter` and `Config::try_with`; `docs/REFERENCE.md`.
