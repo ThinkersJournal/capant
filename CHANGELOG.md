@@ -1,9 +1,12 @@
 # Changelog
 
+## 0.2.1 - 2026-12-25 (allocated by pm-assist; tests and docs, not breaking)
+
+- **README corrected:** an earlier README said that `now = 0` means rows never age; that was wrong. With `max_age_secs` set, `now = 0` ages rows as stale (the fail-safe behaviour), and the README now states this.
+
 ## 0.2.0 - 2026-12-24 (allocated by pm-assist; BREAKING)
 
 - **Breaking:** `Config::with` returns a `Result`.
-- **README corrected:** an earlier README said that `now = 0` means rows never age; that was wrong. With `max_age_secs` set, `now = 0` ages rows as stale (the fail-safe behaviour), and the README now states this.
 
 ## 0.1.41 - 2026-12-23 (allocated by pm-assist; additive, not breaking)
 
