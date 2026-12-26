@@ -35,6 +35,36 @@ struct ReadmeDoctests;
 #[doc = include_str!("../docs/REFERENCE.md")]
 struct ReferenceDoctests;
 
+/// README: `Warning` has no `Display`. The first block must fail to compile because of that;
+/// the second, the same bound on a type that has `Display`, must compile (the control).
+///
+/// ```compile_fail
+/// fn needs_display<T: std::fmt::Display>() {}
+/// needs_display::<capant::Warning>();
+/// ```
+///
+/// ```
+/// fn needs_display<T: std::fmt::Display>() {}
+/// needs_display::<capant::Config>();
+/// ```
+#[cfg(doctest)]
+struct WarningHasNoDisplay;
+
+/// README: `Resolved` is `#[non_exhaustive]`. A struct literal outside the crate must fail to
+/// compile because of that; the control builds the same four field values and compiles.
+///
+/// ```compile_fail
+/// use capant::*;
+/// let _ = Resolved { state: State::Yes, inherited: false, evidence: None, elsewhere: Vec::new() };
+/// ```
+///
+/// ```
+/// use capant::*;
+/// let _: (State, bool, Option<Evidence>, Vec<Surface>) = (State::Yes, false, None, Vec::new());
+/// ```
+#[cfg(doctest)]
+struct ResolvedIsNonExhaustive;
+
 mod config;
 mod engine;
 mod file;

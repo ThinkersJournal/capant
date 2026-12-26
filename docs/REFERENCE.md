@@ -240,3 +240,79 @@ let bad = committed.replace("\tno\t", "\tmaybe\t");
 let err = parse(&bad).unwrap_err();
 assert!(err.to_string().starts_with("line 2"), "{err}");
 ```
+
+## Inherited rows, ranking and `is_ok`
+
+`allow_inherited` (the last argument of `resolve`) only matters for a row that records an origin with `Evidence::inherited_from(config)`, which is what `generate` writes for a `yes` it carried over from the committed file. Such a row counts when its origin holds in the context or `allow_inherited` is true, and then `Resolved::inherited` (a `bool`) is true. A kept `no` row stays a plain `no` and is not inherited. A plain row probed in another environment stays `unverified (other environment)` whatever `allow_inherited` is. A provider ranks by, in order: satisfying the need first; then the preferred list in the order given (satisfying an earlier preferred capability beats satisfying more of the later ones); then its position in `preferred_providers`; then the order the providers were given. `Report::is_ok()` is false for a `reordered` file as well as for `missing`, `unexpected`, `stale`, a parse error and warnings; `carried` is the only list that never counts.
+
+```rust
+use capant::*;
+
+let id = |s: &str| CapabilityId::new(s).unwrap();
+let provider = |n: &str| Provider::new(n, vec![Surface::new(n, "1", Config::new())]).unwrap();
+let linux = Config::new().with("os", "linux").unwrap();
+let windows = Context::new(10, Config::new().with("os", "windows").unwrap());
+let state = |m: &Matrix, allow: bool| {
+    let r = resolve(m, &provider("m"), &id("k.a"), &windows, allow);
+    (r.state.to_string(), r.inherited)
+};
+let row = |ev: Evidence| Row::capability(id("k.a"), "m", "1", State::Yes).evidence(ev);
+// a plain row probed on linux: other environment, allowed or not
+let plain = Matrix::from_rows(vec![row(Evidence::probe("p").environment(linux.clone()))]);
+assert_eq!(state(&plain, false), ("unverified (other environment)".to_string(), false));
+assert_eq!(state(&plain, true), ("unverified (other environment)".to_string(), false));
+// a carried row: refused until allowed, then a flagged yes
+let carried = Matrix::from_rows(vec![row(Evidence::probe("p").inherited_from(linux.clone()))]);
+assert_eq!(state(&carried, false), ("unverified (other environment)".to_string(), false));
+assert_eq!(state(&carried, true), ("yes".to_string(), true));
+
+// a kept `no` row stays a plain `no`: only a kept `yes` is marked inherited
+struct Away;
+impl Prober for Away {
+    fn can_probe(&self, _: &Provider) -> bool { false }
+    fn probe(&self, _: &Provider, _: &CapabilityId, _: &Context) -> Outcome { unreachable!() }
+}
+let committed = Matrix::from_rows(vec![
+    row(Evidence::probe("p").environment(linux.clone())),
+    Row::capability(id("k.b"), "m", "1", State::No(Reason::Missing)),
+]);
+let kept = generate(&[provider("m")], &[id("k.a"), id("k.b")], &Away, &committed, &Context::new(10, linux.clone()));
+let kept_b = resolve(&kept, &provider("m"), &id("k.b"), &Context::new(10, linux.clone()), false);
+assert_eq!((kept_b.state.to_string(), kept_b.inherited), ("no (missing)".to_string(), false));
+let kept_a = resolve(&kept, &provider("m"), &id("k.a"), &Context::new(10, linux.clone()), false);
+assert_eq!((kept_a.state.to_string(), kept_a.inherited), ("yes".to_string(), true)); // control: the kept yes is inherited
+
+// ranking: an earlier preferred capability beats two later ones; ties keep the order given
+let cap = |n: &str| id(n);
+let mut m = Matrix::new();
+for (backend, caps) in [("a", vec!["k.x"]), ("b", vec!["k.y", "k.z"]), ("c", vec!["k.y", "k.z"])] {
+    for c in caps {
+        m.push(Row::capability(cap(c), backend, "1", State::Yes).evidence(Evidence::probe("p")));
+    }
+}
+m.push(Row::capability(cap("k.base"), "a", "1", State::Yes).evidence(Evidence::probe("p")));
+m.push(Row::capability(cap("k.base"), "b", "1", State::Yes).evidence(Evidence::probe("p")));
+m.push(Row::capability(cap("k.base"), "c", "1", State::Yes).evidence(Evidence::probe("p")));
+let need = Need::new(vec![cap("k.base")]).prefer(vec![cap("k.x"), cap("k.y"), cap("k.z")]);
+let eval = evaluate(&[provider("c"), provider("b"), provider("a")], &need, &m, &Context::new(0, Config::new())).unwrap();
+let order: Vec<&str> = eval.entries().iter().map(|e| e.provider.as_str()).collect();
+assert_eq!(order, ["a", "c", "b"]); // a has the first preferred; c comes before b only because it was given first
+
+// is_ok: a reordered file is not ok
+let cs = [id("k.a"), id("k.b")];
+struct Y;
+impl Prober for Y {
+    fn can_probe(&self, _: &Provider) -> bool { true }
+    fn probe(&self, _: &Provider, _: &CapabilityId, _: &Context) -> Outcome { Outcome::Pass(Evidence::probe("p")) }
+}
+let ctx = Context::new(0, Config::new());
+let fresh = generate(&[provider("m")], &cs, &Y, &Matrix::new(), &ctx);
+let text = write(&fresh);
+assert!(check(&text, &fresh, &ctx).is_ok()); // control
+let mut lines: Vec<&str> = text.lines().collect();
+lines.swap(1, 2);
+let swapped = lines.join("\n") + "\n";
+let report = check(&swapped, &fresh, &ctx);
+assert!(report.reordered && !report.is_ok());
+```
+
