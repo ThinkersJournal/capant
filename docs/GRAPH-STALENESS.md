@@ -76,3 +76,22 @@ Words re-read against the working copy today (the snapshot is a copy of the same
 ## What to do next
 
 Re-run `python tools/moved_refs.py --graph C:/Projects/CAPABILITY-GRAPH.json --repos C:/Projects/tools/portfolio-repos.json --root C:/Projects` (after a `git fetch` in each repo) to regenerate the first table; words-check any row it marks MOVED whose own text has no re-read note newer than that move. A zero never clears a row.
+
+## Fourth batch re-read (2026-12-26; the ten links `moved_refs.py` marked MOVED)
+
+Two Sonnet agents read the rows against freshly fetched `origin/main`; existence and named facts only, nothing built or run. I spot-checked two of their findings myself (the persistant ROADMAP line 69 and sortant's `rankops = "=0.5.1"` in `Cargo.toml`); the rest are the agents' reads, not mine. No graph row is edited here: the graph is a portfolio file.
+
+| link | origin/main read | verdict | what drifted |
+|---|---|---|---|
+| persistant durable-storage | 3a16876 | **wrong** | row says encrypted dump and per-table digest are not built; ROADMAP line 69 says built, PostgreSQL only (`persistant_sqlx::dump`, feature `dump`) |
+| sortant rank-signals | 0ba4bd4 | **drifted** | row says `src/fuse.rs` untouched and rankops 0.3.0 pinned; `fuse.rs` changed since, and the dev-dependency is `rankops = "=0.5.1"` |
+| webhostant host-serve | e61c313f | drifted (counts) | `#[test]` counts 11/7/14 are now 22/22/29 (same method reproduces the old counts at the old ref) |
+| synapse tool-providers | 9432bfd6 | held | the tool list has grown to 18; the row's six read as complete |
+| unpopped kernels | 36c68fd9 | held | `impl Backend for CpuC` now `crates/unpopped-cpu-c/src/lib.rs:100`; `#[test]` count 3280 (row 1149) |
+| httpant http-stack | 25aa47a | held | "one commit since, tests and docs only" is stale: three more commits, one breaking (client resolver hook, minimum Rust 1.95); adapters unchanged |
+| editant tool-provider-files | 89b1121 | held | version 0.4.5 (row 0.4.3) |
+| secretant tool-provider-vault | 73c0f492 | held | workspace 0.3.11 (row 0.3.7); still four tools |
+| auditant permission-policy | 5267279f | held | version 0.7.2 (row 0.6.0); `src/chain.rs` is not untouched (99 lines changed) |
+| agent-loop budget-governor | 847eb5a9 | held | `PooledCap` and `SpendPool` now share a spend pool across sub-agents; the row does not name them |
+
+Not checked by the agents: the capability entries elsewhere in the graph that may repeat these counts and versions; the editant "nine write tools"; crates.io state.
