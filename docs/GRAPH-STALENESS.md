@@ -64,12 +64,12 @@ Across the three sections (14 links re-read on 2026-12-21; the other 2 moved lin
 
 | File (row) | Snapshot commits touching it | Last one | Against the 2026-11-01 read |
 |---|---|---|---|
-| `tools/gm.sh` (merge-gate) | 9 | `d070a98`, 2026-12-02 | moved after the read |
+| `tools/gm.sh` (merge-gate) | 10 | `d1aafef`, 2026-12-23 | moved after the read |
 | `tools/announce-receipt.sh` (merge-gate) | 2 | `34043c5`, 2026-11-01 | at the read |
 | `tools/lane-queue.py` (work-dispatch) | 5 | `640fce2`, 2026-10-31 | unchanged since before the read |
 | `tools/lane-pulse.sh` (observability) | 7 | `0bcd76a`, 2026-11-12 | moved after the read |
 
-Words re-read against the working copy today (the snapshot is a copy of the same files): `gm.sh` still takes a lock so one gate runs at a time (line 3, 7), refuses a base other than main (line 17), has the version-line precheck (line 22) and the known-red advisory handling (line 19-20); `lane-queue.py` header still lists GATE, LANE, RUN and IDLE; `lane-pulse.sh` header still describes silence only and a grep for cost, token and spend finds nothing. All three held; the three graph rows now cite these snapshot commits (portfolio-history `2b334b6`): merge-gate cites `gm.sh` at `d070a98` and `announce-receipt.sh` at `34043c5`, work-dispatch cites `lane-queue.py` at `640fce2`, observability cites `lane-pulse.sh` at `0bcd76a`.
+Words re-read against the working copy today (the snapshot is a copy of the same files): `gm.sh` still takes a lock so one gate runs at a time (line 3, 7), refuses a PR whose base is not the repo's default branch, read with `gh repo view` and falling back to main if that read fails (lines 19-20), has the version-line precheck (line 22) and the known-red advisory handling (line 19-20); `lane-queue.py` header still lists GATE, LANE, RUN and IDLE; `lane-pulse.sh` header still describes silence only and a grep for cost, token and spend finds nothing. All three held; the three graph rows now cite these snapshot commits (portfolio-history `2b334b6`): merge-gate cites `gm.sh` at `d070a98` and `announce-receipt.sh` at `34043c5`, work-dispatch cites `lane-queue.py` at `640fce2`, observability cites `lane-pulse.sh` at `0bcd76a`.
 
 **Graph range `f93483a..5c537a5`.** The range holds 1 commit (5c537a5), not 5; it changed fuel sampling and run-model text only, rows read at `6eae1a397` (this repo's `ROADMAP.md` rows C53 to C56, the words check on the fuel rows). Since `5c537a5` the only graph commit is `36c62f5` (overmind, above). No other row is touched.
 
