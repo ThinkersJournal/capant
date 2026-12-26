@@ -265,3 +265,8 @@ Same method as trial 24: one new Sonnet reader per round, README only, no comman
 
 What this does not show: three rounds of one reader each, the same author fixing what a reader named, and the readers' unmet wants (a `Display` for `Warning`, the `Why` variants in one place, exact `Report` line formats) are not gaps in the sense counted here, because no program was blocked.
 
+## Trial 27 (2026-12-26, README at `4fd550e`, Sonnet reader, README only, nothing run by the reader)
+
+All five programs compiled first time and ran with exit 0 (one slot ticket, after a 591 s wait for a slot; output in a file, read). My reading of each output against the reader's stated guesses: t1 (satisfying `a`, rejected `b` with `kv.get: no (missing)`), t2 (2 rows, 0 warnings; the duplicated text gives 3 rows and 1 `Duplicate` warning), t3 (the four inherited calls gave the four lines the README predicts), t4 (a `missing` and an `unexpected` line, `is_ok=false`) and t5 (`unverified (no row)`, `Why::NoRow`) all matched the guesses the reader wrote down.
+
+Gaps the reader named: (1) no list of the `Why` variants and no statement of how to get a `Why` from a `Resolved`: real for this README (only `Why::Untested` appears); the README on branch `warn-why-1226` (`674b52c`) lists the variants, untrialled. (2) The exact text of an `explain()` line and the separator inside a `missing` line (a tab) are not stated: open wants, the programs ran. Verified gaps: 1, addressed on another branch; not a "no gap" round.
