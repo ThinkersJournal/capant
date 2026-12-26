@@ -212,11 +212,7 @@ impl fmt::Display for Report {
             lines.push(format!("parse_error (committed file refused): {e}"));
         }
         for w in &self.warnings {
-            match w {
-                Warning::Duplicate { line, key } => lines.push(format!(
-                    "warnings (committed file): line {line}: duplicate row {key}"
-                )),
-            }
+            lines.push(format!("warnings (committed file): {w}"));
         }
         for l in &self.missing {
             lines.push(format!(

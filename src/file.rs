@@ -146,6 +146,14 @@ pub enum Warning {
     },
 }
 
+impl fmt::Display for Warning {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Warning::Duplicate { line, key } => write!(f, "line {line}: duplicate row {key}"),
+        }
+    }
+}
+
 /// A parsed file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
