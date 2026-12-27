@@ -35,17 +35,17 @@ struct ReadmeDoctests;
 #[doc = include_str!("../docs/REFERENCE.md")]
 struct ReferenceDoctests;
 
-/// README: `Warning` has no `Display`. The first block must fail to compile because of that;
-/// the second, the same bound on a type that has `Display`, must compile (the control).
+/// README: `Warning` implements `Display`. The first block must compile because of that; the
+/// second, the same bound on a type without `Display` (`Row`), must fail (the control).
 ///
-/// ```compile_fail
+/// ```
 /// fn needs_display<T: std::fmt::Display>() {}
 /// needs_display::<capant::Warning>();
 /// ```
 ///
-/// ```
+/// ```compile_fail
 /// fn needs_display<T: std::fmt::Display>() {}
-/// needs_display::<capant::Config>();
+/// needs_display::<capant::Row>();
 /// ```
 #[cfg(doctest)]
 struct WarningHasNoDisplay;
@@ -65,8 +65,48 @@ struct WarningHasNoDisplay;
 #[cfg(doctest)]
 struct ResolvedIsNonExhaustive;
 
+/// README: `Why` is `#[non_exhaustive]`. A `match` naming all eight variants and no wildcard must
+/// fail to compile outside the crate because of that; the control adds the wildcard and compiles.
+///
+/// ```compile_fail
+/// use capant::*;
+/// fn f(w: Why) -> u8 {
+///     match w {
+///         Why::NoRow => 0,
+///         Why::NoEvidence => 1,
+///         Why::Stale => 2,
+///         Why::OtherEnvironment => 3,
+///         Why::NoControl => 4,
+///         Why::NotSetUp => 5,
+///         Why::Untested => 6,
+///         Why::Other(_) => 7,
+///     }
+/// }
+/// ```
+///
+/// ```
+/// use capant::*;
+/// fn f(w: Why) -> u8 {
+///     match w {
+///         Why::NoRow => 0,
+///         Why::NoEvidence => 1,
+///         Why::Stale => 2,
+///         Why::OtherEnvironment => 3,
+///         Why::NoControl => 4,
+///         Why::NotSetUp => 5,
+///         Why::Untested => 6,
+///         Why::Other(_) => 7,
+///         _ => 8,
+///     }
+/// }
+/// ```
+#[cfg(doctest)]
+struct WhyIsNonExhaustive;
+
 mod config;
 mod engine;
+#[cfg(test)]
+mod error_table;
 mod file;
 mod generate;
 mod id;
