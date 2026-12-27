@@ -134,3 +134,60 @@ fn a_tool_version_recorded_on_one_side_only_is_not_stale() {
     // only the row has a version: the context records none
     assert_eq!(tool_version_state(Some("1.0"), None), State::Yes);
 }
+
+fn rank_provider(name: &str) -> Provider {
+    Provider::new(name, vec![Surface::new(name, "1", Config::new())]).unwrap()
+}
+
+fn rank_yes(cap: &str, backend: &str) -> Row {
+    Row::capability(CapabilityId::new(cap).unwrap(), backend, "1", State::Yes)
+        .evidence(Evidence::probe("x"))
+}
+
+/// `Need::preferred_providers`: "Provider ids in order of preference, after the capability
+/// preferences"; `Need::preferred`: "never excludes"; `Entry::unmet`: "The required capabilities
+/// that are not `Yes`". (ROADMAP C133)
+#[test]
+fn provider_preference_ranks_after_capability_preference_and_unmet_lists_only_required() {
+    let table = [rank_provider("a"), rank_provider("b"), rank_provider("c")];
+    // all three satisfy the required `r`; only b and c have the preferred `p`
+    let matrix = Matrix::from_rows(vec![
+        rank_yes("r", "a"),
+        rank_yes("r", "b"),
+        rank_yes("r", "c"),
+        rank_yes("p", "b"),
+        rank_yes("p", "c"),
+    ]);
+    let ctx = Context::new(100, Config::new());
+    let r = CapabilityId::new("r").unwrap();
+    let p = CapabilityId::new("p").unwrap();
+    let order = |need: &Need| -> Vec<String> {
+        evaluate(&table, need, &matrix, &ctx)
+            .unwrap()
+            .entries()
+            .iter()
+            .map(|e| e.provider.clone())
+            .collect()
+    };
+    let by_provider = Need::new(vec![r.clone()]).prefer_providers(vec!["a".into(), "c".into()]);
+    // control: with no capability preference the provider preference alone decides
+    assert_eq!(order(&by_provider), ["a", "c", "b"]);
+    // with a capability preference it comes first: b and c have `p`, then provider rank splits them
+    let both = by_provider.clone().prefer(vec![p.clone()]);
+    assert_eq!(order(&both), ["c", "b", "a"]);
+    // the preferred `p` never excludes: a lacks it and is still listed and still satisfies
+    let e = evaluate(&table, &both, &matrix, &ctx).unwrap();
+    let a = e.entries().iter().find(|e| e.provider == "a").unwrap();
+    assert!(a.satisfies);
+    // `unmet` is about required capabilities only: a's missing preferred `p` is not in it
+    assert_eq!(a.unmet().count(), 0);
+    assert!(
+        a.outcomes
+            .iter()
+            .any(|o| o.id == p && o.state != State::Yes)
+    );
+    // control: a missing required capability is in `unmet`
+    let need_r2 = Need::new(vec![r, CapabilityId::new("r2").unwrap()]);
+    let e2 = evaluate(&table, &need_r2, &matrix, &ctx).unwrap();
+    assert_eq!(e2.entries()[0].unmet().count(), 1);
+}
