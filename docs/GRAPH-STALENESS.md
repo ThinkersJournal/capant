@@ -64,15 +64,38 @@ Across the three sections (14 links re-read on 2026-12-21; the other 2 moved lin
 
 | File (row) | Snapshot commits touching it | Last one | Against the 2026-11-01 read |
 |---|---|---|---|
-| `tools/gm.sh` (merge-gate) | 9 | `d070a98`, 2026-12-02 | moved after the read |
+| `tools/gm.sh` (merge-gate) | 10 | `d1aafef`, 2026-12-23 | moved after the read |
 | `tools/announce-receipt.sh` (merge-gate) | 2 | `34043c5`, 2026-11-01 | at the read |
 | `tools/lane-queue.py` (work-dispatch) | 5 | `640fce2`, 2026-10-31 | unchanged since before the read |
 | `tools/lane-pulse.sh` (observability) | 7 | `0bcd76a`, 2026-11-12 | moved after the read |
 
-Words re-read against the working copy today (the snapshot is a copy of the same files): `gm.sh` still takes a lock so one gate runs at a time (line 3, 7), refuses a base other than main (line 17), has the version-line precheck (line 22) and the known-red advisory handling (line 19-20); `lane-queue.py` header still lists GATE, LANE, RUN and IDLE; `lane-pulse.sh` header still describes silence only and a grep for cost, token and spend finds nothing. All three held; the three graph rows now cite these snapshot commits (portfolio-history `2b334b6`): merge-gate cites `gm.sh` at `d070a98` and `announce-receipt.sh` at `34043c5`, work-dispatch cites `lane-queue.py` at `640fce2`, observability cites `lane-pulse.sh` at `0bcd76a`.
+Words re-read against the working copy today (the snapshot is a copy of the same files): `gm.sh` still takes a lock so one gate runs at a time (line 3, 7), refuses a PR whose base is not the repo's default branch, read with `gh repo view` and falling back to main if that read fails (lines 19-20), has the version-line precheck (line 22) and the known-red advisory handling (line 19-20); `lane-queue.py` header still lists GATE, LANE, RUN and IDLE; `lane-pulse.sh` header still describes silence only and a grep for cost, token and spend finds nothing. All three held; the three graph rows now cite these snapshot commits (portfolio-history `2b334b6`): merge-gate cites `gm.sh` at `d070a98` and `announce-receipt.sh` at `34043c5`, work-dispatch cites `lane-queue.py` at `640fce2`, observability cites `lane-pulse.sh` at `0bcd76a`.
 
 **Graph range `f93483a..5c537a5`.** The range holds 1 commit (5c537a5), not 5; it changed fuel sampling and run-model text only, rows read at `6eae1a397` (this repo's `ROADMAP.md` rows C53 to C56, the words check on the fuel rows). Since `5c537a5` the only graph commit is `36c62f5` (overmind, above). No other row is touched.
 
 ## What to do next
 
 Re-run `python tools/moved_refs.py --graph C:/Projects/CAPABILITY-GRAPH.json --repos C:/Projects/tools/portfolio-repos.json --root C:/Projects` (after a `git fetch` in each repo) to regenerate the first table; words-check any row it marks MOVED whose own text has no re-read note newer than that move. A zero never clears a row.
+
+## Fourth batch re-read (2026-12-26; the ten links `moved_refs.py` marked MOVED)
+
+Two Sonnet agents read the rows against freshly fetched `origin/main`; existence and named facts only, nothing built or run. I spot-checked two of their findings myself (the persistant ROADMAP line 69 and sortant's `rankops = "=0.5.1"` in `Cargo.toml`); the rest are the agents' reads, not mine. No graph row is edited here: the graph is a portfolio file.
+
+| link | origin/main read | verdict | what drifted |
+|---|---|---|---|
+| persistant durable-storage | 3a16876 | **wrong** | row says encrypted dump and per-table digest are not built; ROADMAP line 69 says built, PostgreSQL only (`persistant_sqlx::dump`, feature `dump`) |
+| sortant rank-signals | 0ba4bd4 | **drifted** | row says `src/fuse.rs` untouched and rankops 0.3.0 pinned; `fuse.rs` changed since, and the dev-dependency is `rankops = "=0.5.1"` |
+| webhostant host-serve | e61c313f | drifted (counts) | `#[test]` counts 11/7/14 are now 22/22/29 (same method reproduces the old counts at the old ref) |
+| synapse tool-providers | 9432bfd6 | held | the tool list has grown to 18; the row's six read as complete |
+| unpopped kernels | 36c68fd9 | held | `impl Backend for CpuC` now `crates/unpopped-cpu-c/src/lib.rs:100`; `#[test]` count 3280 (row 1149) |
+| httpant http-stack | 25aa47a | held | "one commit since, tests and docs only" is stale: three more commits, one breaking (client resolver hook, minimum Rust 1.95); adapters unchanged |
+| editant tool-provider-files | 89b1121 | held | version 0.4.5 (row 0.4.3) |
+| secretant tool-provider-vault | 73c0f492 | held | workspace 0.3.11 (row 0.3.7); still four tools |
+| auditant permission-policy | 5267279f | held | version 0.7.2 (row 0.6.0); `src/chain.rs` is not untouched (99 lines changed) |
+| agent-loop budget-governor | 847eb5a9 | held | `PooledCap` and `SpendPool` now share a spend pool across sub-agents; the row does not name them |
+
+Not checked by the agents: the capability entries elsewhere in the graph that may repeat these counts and versions; the editant "nine write tools"; crates.io state.
+
+**What was done with the fourth batch (2026-12-26, after pm-ants ruled these 8 rows its cluster's):** the graph rows for persistant, sortant, webhostant, httpant, editant, secretant, auditant and agent-loop were edited, words only, no state change, in portfolio-history `169dd5d` (`CAPABILITY-GRAPH.json`: 8 insertions, 8 deletions, only those 8 rows; `coverage_check.py` still flags 0 of 35 links and `partial_links_check.py` still reports 0 problems). Each row names the `origin/main` sha it was re-read at and the fetch time (2026-12-26T01:00Z). I re-read all eight from the repos myself rather than copying the agents' reports: persistant from the code (`dump`, `table_digests`, `restore` and `check` in `crates/persistant-sqlx/src/dump.rs`, with `choose()` as the control), the webhostant counts as `#[test]` attribute lines by `git grep -c` at the old and the new ref (11/7/14 at 840836e reproduce, 22/22/29 now; attribute lines, not a test run: ignored, cfg-gated and macro-generated tests would differ). The synapse and unpopped rows are not in this cluster: they went to the PM as a finding with the files, and their graph rows are unchanged.
+
+**Synapse row and fifth batch (2026-12-26):** after pm-ants ruled it, the synapse `tool-providers` row was re-read at synapse `origin/main` 9432bfd (fetched 2026-12-26T01:06Z) and edited in portfolio-history `9bbda9d`. `crates/synapse-mcp-server/tests/adapter.rs` lines 259-285 assert exactly 18 tool names (ack, fetch, grants, join, leave, list, members, nack, revoke_share, rooms, send, set_summary, share, state_create, state_get, state_list, state_patch, whoami); a search for `vault` and `read_file` in the adapter source finds 0 files, and the control `state_patch` is in 1 file of the same directory (`88d9f29`). A fresh fetch of every checkout with a built or partial link at 01:04Z and a rerun of `moved_refs.py` leaves one MOVED link: the unpopped kernels row, which is the PM's and stays a finding. `coverage_check.py` flags 0 of 35 links. Nothing was built or run.
