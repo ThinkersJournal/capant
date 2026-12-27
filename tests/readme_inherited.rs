@@ -48,3 +48,16 @@ fn an_origin_that_names_nothing_needs_consent() {
     assert_eq!(allowed.state, State::Yes);
     assert!(allowed.inherited);
 }
+
+#[test]
+fn the_reference_states_when_an_inherited_row_counts() {
+    // the three tests above pin the behaviour; this pins the REFERENCE wording to it
+    let reference = include_str!("../docs/REFERENCE.md");
+    for claim in [
+        "Such a row counts when its origin is not empty and every fact in it holds in the context's environment, or when `allow_inherited` is true (an empty origin names no facts, so it always needs `allow_inherited`)",
+        "A row that does not count resolves to `unverified (other environment)` with `inherited` false.",
+    ] {
+        assert!(reference.contains(claim), "REFERENCE lacks: {claim}");
+    }
+    assert!(!reference.contains("when its origin holds in the context or"));
+}
