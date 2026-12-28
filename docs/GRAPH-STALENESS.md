@@ -69,7 +69,7 @@ Across the three sections (14 links re-read on 2026-12-21; the other 2 moved lin
 | `tools/lane-queue.py` (work-dispatch) | 5 | `640fce2`, 2026-10-31 | unchanged since before the read |
 | `tools/lane-pulse.sh` (observability) | 7 | `0bcd76a`, 2026-11-12 | moved after the read |
 
-Words re-read against the working copy today (the snapshot is a copy of the same files): `gm.sh` still takes a lock so one gate runs at a time (line 3, 7), refuses a PR whose base is not the repo's default branch, read with `gh repo view` and falling back to main if that read fails (lines 19-20), has the version-line precheck (line 22) and the known-red advisory handling (line 19-20); `lane-queue.py` header still lists GATE, LANE, RUN and IDLE; `lane-pulse.sh` header still describes silence only and a grep for cost, token and spend finds nothing. All three held; the three graph rows now cite these snapshot commits (portfolio-history `2b334b6`): merge-gate cites `gm.sh` at `d070a98` and `announce-receipt.sh` at `34043c5`, work-dispatch cites `lane-queue.py` at `640fce2`, observability cites `lane-pulse.sh` at `0bcd76a`.
+Words re-read against the working copy today (the snapshot is a copy of the same files): `gm.sh` still takes a lock so one gate runs at a time (lines 6-10 at `d1aafef`: `mkdir /tmp/gm.lock`, stale after 15 minutes), refuses a PR whose base is not the repo's default branch, read with `gh repo view` and falling back to main if that read fails (lines 17-20 at `d1aafef`), has the version-line precheck (line 25) and the known-red advisory handling for a failing `Portfolio checks` check (lines 22-24); `lane-queue.py` header still lists GATE, LANE, RUN and IDLE; `lane-pulse.sh` header still describes silence only and a grep for cost, token and spend finds nothing. All three held; the three graph rows now cite these snapshot commits (portfolio-history `2b334b6`): merge-gate cited `gm.sh` at `d070a98` when `2b334b6` was written and was re-cited at `d1aafef` in portfolio-history `735aafa` (2026-12-26), and cites `announce-receipt.sh` at `34043c5`, work-dispatch cites `lane-queue.py` at `640fce2`, observability cites `lane-pulse.sh` at `0bcd76a`.
 
 **Graph range `f93483a..5c537a5`.** The range holds 1 commit (5c537a5), not 5; it changed fuel sampling and run-model text only, rows read at `6eae1a397` (this repo's `ROADMAP.md` rows C53 to C56, the words check on the fuel rows). Since `5c537a5` the only graph commit is `36c62f5` (overmind, above). No other row is touched.
 
@@ -81,18 +81,20 @@ Re-run `python tools/moved_refs.py --graph C:/Projects/CAPABILITY-GRAPH.json --r
 
 Two Sonnet agents read the rows against freshly fetched `origin/main`; existence and named facts only, nothing built or run. I spot-checked two of their findings myself (the persistant ROADMAP line 69 and sortant's `rankops = "=0.5.1"` in `Cargo.toml`); the rest are the agents' reads, not mine. No graph row is edited here: the graph is a portfolio file.
 
+Verdict terms in this table: **wrong** the row's claim is false at the ref; **drifted** the row's words no longer match the source; **held (state; words moved)** the state the row names is still true, and the last column lists wording that moved beside it (the batch note below says which rows were then edited).
+
 | link | origin/main read | verdict | what drifted |
 |---|---|---|---|
 | persistant durable-storage | 3a16876 | **wrong** | row says encrypted dump and per-table digest are not built; ROADMAP line 69 says built, PostgreSQL only (`persistant_sqlx::dump`, feature `dump`) |
 | sortant rank-signals | 0ba4bd4 | **drifted** | row says `src/fuse.rs` untouched and rankops 0.3.0 pinned; `fuse.rs` changed since, and the dev-dependency is `rankops = "=0.5.1"` |
 | webhostant host-serve | e61c313f | drifted (counts) | `#[test]` counts 11/7/14 are now 22/22/29 (same method reproduces the old counts at the old ref) |
-| synapse tool-providers | 9432bfd6 | held | the tool list has grown to 18; the row's six read as complete |
-| unpopped kernels | 36c68fd9 | held | `impl Backend for CpuC` now `crates/unpopped-cpu-c/src/lib.rs:100`; `#[test]` count 3280 (row 1149) |
-| httpant http-stack | 25aa47a | held | "one commit since, tests and docs only" is stale: three more commits, one breaking (client resolver hook, minimum Rust 1.95); adapters unchanged |
-| editant tool-provider-files | 89b1121 | held | version 0.4.5 (row 0.4.3) |
-| secretant tool-provider-vault | 73c0f492 | held | workspace 0.3.11 (row 0.3.7); still four tools |
-| auditant permission-policy | 5267279f | held | version 0.7.2 (row 0.6.0); `src/chain.rs` is not untouched (99 lines changed) |
-| agent-loop budget-governor | 847eb5a9 | held | `PooledCap` and `SpendPool` now share a spend pool across sub-agents; the row does not name them |
+| synapse tool-providers | 9432bfd6 | held (state; words moved) | the tool list has grown to 18; the row's six read as complete |
+| unpopped kernels | 36c68fd9 | held (state; words moved) | `impl Backend for CpuC` now `crates/unpopped-cpu-c/src/lib.rs:100`; `#[test]` count 3280 (row 1149) |
+| httpant http-stack | 25aa47a | held (state; words moved) | "one commit since, tests and docs only" is stale: three more commits, one breaking (client resolver hook, minimum Rust 1.95); adapters unchanged |
+| editant tool-provider-files | 89b1121 | held (state; words moved) | version 0.4.5 (row 0.4.3) |
+| secretant tool-provider-vault | 73c0f492 | held (state; words moved) | workspace 0.3.11 (row 0.3.7); still four tools |
+| auditant permission-policy | 5267279f | held (state; words moved) | version 0.7.2 (row 0.6.0); `src/chain.rs` is not untouched (99 lines changed) |
+| agent-loop budget-governor | 847eb5a9 | held (state; words moved) | `PooledCap` and `SpendPool` now share a spend pool across sub-agents; the row does not name them |
 
 Not checked by the agents: the capability entries elsewhere in the graph that may repeat these counts and versions; the editant "nine write tools"; crates.io state.
 

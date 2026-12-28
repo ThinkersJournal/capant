@@ -1,5 +1,5 @@
 name = "CapAnt"
-sentence = "Declare what you need in order of importance, and get back the providers that satisfy it, with evidence."
+sentence = "Declare what you need in order of importance, and get back the providers that satisfy it, with evidence. PersistAnt asks it which backends can do a job."
 status = "ready"
 install_url = "https://crates.io/crates/capant"
 install_snippet = "cargo add capant"
