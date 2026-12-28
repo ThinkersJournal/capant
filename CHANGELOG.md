@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 - 2026-12-28 (allocated by pm-assist; additive, not breaking)
+
+- `impl Display for Warning` (the `Report` warnings line text is unchanged). README error and warning table, narrower inherited-row wording, and tests and doctests pinning README claims.
+
 ## 0.2.2 - 2026-12-27 (allocated by pm-assist; docs and tests, not breaking)
 
 - docs/REFERENCE.md says when an inherited row counts, pinned by tests/readme_inherited.rs.
