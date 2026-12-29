@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (number at the gate; docs only, not breaking)
+## 0.2.4 - 2026-12-29 (allocated by pm-assist; docs only, not breaking)
 
 - **docs/COMPATIBILITY.md corrected:** it named two outside call sites of `Config::with` that stop compiling under 0.2; AntSpawn has a third. It also has a 0.1 to 0.2 upgrade heading and the 0.2 dependency line, as does docs/CI-CHECK.md.
 - Partial-links page (three rows added, 23), agent-stack gap list, adoption re-measure and ROADMAP markers brought up to date.
