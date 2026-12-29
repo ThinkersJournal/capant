@@ -27,7 +27,7 @@ Re-read `C:\Projects\CAPABILITY-GRAPH.json` as it stood on disk on 2026-12-15 (4
 
 **Still with no provider (3 of 41, plus the vault id):** `harness-adapter`, `eval-harness`; and the vault id (now `partial`, see below; `budget-governor` is `partial` since 2026-12-18: in-run cap only). The PM's `gaps_noted_by_pm` also lists `observability` and `permission-policy`/`tool-host` outside Claude Code; `observability` has pm-tools `partial`, the other two are `claimed` by claude-code only.
 
-**Still only `claimed` or `none`:** `agent-loop` (claude-code, overmind), `context-window`, `session-store`, `tool-host`, `permission-policy` (claude-code only), `expose-program` (surfaceant `none`).
+**Still only `claimed` or `none`:** `agent-loop` (claude-code, overmind), `context-window`, `session-store`, `tool-host`, `permission-policy` (claude-code only), `expose-program` (surfaceant `partial` since 2026-12-26).
 
 **Still `partial` or `planned`:** `model-files`, `run-model`, `kv-cache`, `route-models`, `rank-signals`, `token-tools`, `knowledge-store`, `tool-providers`, `tool-provider-files`, `agent-lifecycle`, `wait-supervision`, `work-dispatch`, `merge-gate`, `observability`, `host-serve`, `alert-human`.
 
@@ -50,7 +50,7 @@ Re-read `C:\Projects\CAPABILITY-GRAPH.json` as it stood on disk on 2026-12-15 (4
 | tool-host | D | claude-code `claimed` only; "none of ours" |
 | permission-policy | E | claude-code `claimed` only (sandbox has antspawn `built`; human-approval has consent `built`) |
 | secrets | cross-cutting | secretant `none` |
-| expose-program | not in stack | surfaceant `none` |
+| expose-program | not in stack | surfaceant `partial` (since 2026-12-26; no public relay) |
 | model-files, run-model | A | mlmf `partial`; run-model fuel `partial`, lightbulb/ollama `claimed` |
 
 ## C. Covered but only `partial` / `planned`
@@ -125,7 +125,7 @@ From `tools/coverage_check.py` (35 links; 33 of the 41 capability ids have one; 
 | eval-harness | Eval harness with published, Verify-scored evaluations | no row | stays unrowed: CireSnave 2026-11-01 "not ready" |
 | token-tools | Token counting, budgeting, streaming detokenizing, special-token guarding, tokenizer fingerprints | tokenant, `planned` | planned is the honest state; no lane woken |
 | wait-supervision | Waits that cannot be forgotten: lane wake-ups and supervisor callbacks | agentlife, `planned`; needs `agent-lifecycle` | planned is the honest state; no lane woken |
-| expose-program | Expose any program on the Internet | surfaceant (`none`: a placeholder, spikes only); needs `host-serve` (webhostant and webservant, partial) | waits on `host-serve`; no action |
+| expose-program | Expose any program on the Internet | surfaceant, `partial` since 2026-12-26 (relay, client crate and wire protocol; no public relay); needs `host-serve` (webhostant and webservant, partial) | no longer without a link (2026-12-28) |
 | harness-adapter | One outward face any harness shows: identity, inbox, activity, soft-stop, cost | no project in the graph | outside |
 | context-window | Fill and compact the context window | claimed by claude-code only | outside |
 | tool-host | Tool host inside a harness (MCP client, native tools) | claimed by claude-code only; the PM's gap note says outside Claude Code there is none | outside |

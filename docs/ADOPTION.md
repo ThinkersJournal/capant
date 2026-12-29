@@ -4,6 +4,20 @@ Docs only. Which of each consumer's own capability code CapAnt could still repla
 
 **Refs read** (`git show origin/main:<path>` after `git fetch`, 2026-10-31): PersistAnt `c4ed00e`, AntSpawn `ecb6f76`, ConfigurAnt `4220fa1`. CapAnt `7639c53` (0.1.1; crates.io latest is 0.1.0). Not read: PersistAnt's `registry`/`Handle` bodies and its CI jobs; ConfigurAnt's `edit.rs`.
 
+## Refresh, 2026-12-28 (re-measure)
+
+Same method (`git fetch`, then `git show` and `git grep` on `origin/main`, no working tree). Refs: PersistAnt `02c070d` (0.30.34), AntSpawn `3f9bdcc` (0.3.18), ConfigurAnt `1c7fcfc` (0.15.9). crates.io capant latest 0.1.38; capant `main` is 0.2.3. Where an older section differs from this one, this one wins.
+
+| Consumer | Now | Change since 2026-12-20 |
+|---|---|---|
+| PersistAnt | `capant = "0.1.38"` (`Cargo.toml:196`, `persistant-core/Cargo.toml:14`); `Matrix::lookup` still answered by `capant::resolve` (`matrix.rs:136`). `capant::` lines: `adapter.rs` 34, `matrix.rs` 14, `provider.rs` 28, `tests/capant_view.rs` 17 (unchanged). `.lookup(` or `Lookup::` on 118 lines in 15 files. Own `Config`, `CapabilityId`, `Reason`, `Row`, `Matrix`, `Lookup` remain. | Dependency 0.1.27 to 0.1.38. Still P-a only. |
+| AntSpawn | `capant = "0.1.38"` (`Cargo.toml:35`); `capant::evaluate` (`src/launcher.rs:169`), `parse` (`src/matrix.rs:28`), `pub use capant::{Matrix, Row}`, `generate`, `write` and `check` in `examples/matrix.rs`; its own `Capability` enum (DESIGN D6). | Dependency 0.1.32 to 0.1.38. Same calls. |
+| ConfigurAnt | No `capant` in a `Cargo.toml` or `capant::` in a `.rs`; `Cargo.lock` has 0.1.32 through `persistant`; `Needs` is two `Vec<String>` (`module.rs:29-33`). | Unchanged in kind. |
+
+**Moving to 0.2 takes a source change in two consumers** (`Config::with` returns a `Result`): PersistAnt `adapter.rs` `config_to` and `matrix.rs`, AntSpawn `src/launcher.rs`. See `COMPATIBILITY.md`.
+
+Recommendation unchanged: stop at P-a.
+
 ## Refresh, 2026-12-20 (re-measure)
 
 Same method (`git fetch`, then `git show` and `git grep` on `origin/main`, no working tree). Refs: PersistAnt `fe043b0` (0.30.28), AntSpawn `4c0c0ff` (0.3.10), ConfigurAnt `00f03f4` (0.15.1). crates.io capant latest 0.1.38 (read 2026-12-20). Nothing built or run for this section.
