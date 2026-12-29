@@ -6,7 +6,7 @@ A consumer commits a matrix file, one row per provider and capability, saying wh
 
 ```text
 my-app/
-  Cargo.toml                      # capant = "0.1"
+  Cargo.toml                      # capant = "0.2" ("0.1" until crates.io lists a 0.2 release)
   capabilities/matrix.tsv         # committed; written by `--write`, read by CI
   examples/capant_check/main.rs   # CAPS, PROVIDERS, a Prober (copy and edit)
   .github/workflows/capant-check.yml
